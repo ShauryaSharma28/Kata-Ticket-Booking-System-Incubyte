@@ -38,3 +38,8 @@ export interface EventSearchCriteria {
 export function normaliseEventCode(code: string): string {
   return code.trim().toUpperCase();
 }
+
+/** An event has started once its start time is now or in the past. Bookings rely on this too. */
+export function hasStarted(dateTime: Date, now: Date): boolean {
+  return dateTime <= now;
+}

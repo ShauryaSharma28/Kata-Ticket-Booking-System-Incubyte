@@ -1,4 +1,5 @@
 import {
+  hasStarted,
   normaliseEventCode,
   type Event,
   type EventSearchCriteria,
@@ -67,14 +68,14 @@ export class EventService {
 
   async addSeats(id: string, seats: number): Promise<Event> {
     const event = await this.getById(id);
-    if (event.dateTime <= this.clock.now()) {
+    if (hasStarted(event.dateTime, this.clock.now())) {
       throw new ValidationError('Cannot add seats to an event that has already started');
     }
     return this.events.addSeats(id, seats);
   }
 
   private assertInFuture(dateTime: Date): void {
-    if (dateTime <= this.clock.now()) {
+    if (hasStarted(dateTime, this.clock.now())) {
       throw new ValidationError('Event date and time must be in the future');
     }
   }
