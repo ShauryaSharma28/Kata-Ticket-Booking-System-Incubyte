@@ -1,6 +1,6 @@
 import { calculateTotalPrice, type BookingWithEvent } from '../domain/booking';
 import { hasStarted } from '../domain/event';
-import { ConflictError, NotFoundError, ValidationError } from '../errors/httpErrors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors/httpErrors';
 import type { BookingRepository } from '../repositories/bookingRepository';
 import type { EventRepository } from '../repositories/eventRepository';
 import type { Clock } from './clock';
@@ -50,5 +50,30 @@ export class BookingService {
   /** All of a user's bookings, confirmed and cancelled, newest first. */
   listForUser(userId: string): Promise<BookingWithEvent[]> {
     return this.bookings.listForUser(userId);
+  }
+
+  /** Cancels a confirmed booking of the caller before the event starts, returning its seats. */
+  async cancel(userId: string, bookingId: string): Promise<BookingWithEvent> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found');
+    }
+    if (booking.userId !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings');
+    }
+    if (booking.status === 'cancelled') {
+      throw new ConflictError('This booking is already cancelled');
+    }
+    const now = this.clock.now();
+    if (hasStarted(booking.event.dateTime, now)) {
+      throw new ValidationError('Cannot cancel a booking after the event has started');
+    }
+
+    const cancelled = await this.bookings.cancelIfConfirmed(bookingId, now);
+    if (!cancelled) {
+      // A simultaneous request cancelled it after our check above.
+      throw new ConflictError('This booking is already cancelled');
+    }
+    return cancelled;
   }
 }

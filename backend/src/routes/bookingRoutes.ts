@@ -15,6 +15,7 @@ export function bookingRoutes(controller: BookingController, tokens: TokenServic
 
   router.post('/events/:id/book', requireLogin, validateBody(bookTicketsSchema), controller.book);
   router.get('/bookings/me', requireLogin, controller.listMine);
+  router.post('/bookings/:id/cancel', requireLogin, controller.cancel);
 
   return router;
 }

@@ -55,4 +55,29 @@ export class PrismaBookingRepository implements BookingRepository {
     });
     return rows.map(toBooking);
   }
+
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    const row = await this.db.booking.findUnique({ where: { id }, include: { event: { select: eventSummary } } });
+    return row ? toBooking(row) : null;
+  }
+
+  /**
+   * The status check is part of the UPDATE ("... WHERE status = 'confirmed'"),
+   * so of two simultaneous cancels only one changes a row and returns seats.
+   */
+  async cancelIfConfirmed(id: string, cancelledAt: Date): Promise<BookingWithEvent | null> {
+    return this.db.$transaction(async (tx) => {
+      const { count } = await tx.booking.updateMany({
+        where: { id, status: 'confirmed' },
+        data: { status: 'cancelled', cancelledAt },
+      });
+      if (count === 0) {
+        return null;
+      }
+
+      const row = await tx.booking.findUniqueOrThrow({ where: { id }, include: { event: { select: eventSummary } } });
+      await tx.event.update({ where: { id: row.eventId }, data: { seatsAvailable: { increment: row.tickets } } });
+      return toBooking(row);
+    });
+  }
 }

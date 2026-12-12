@@ -10,4 +10,13 @@ export interface BookingRepository {
 
   /** A user's bookings (any status), newest first, with event details. */
   listForUser(userId: string): Promise<BookingWithEvent[]>;
+
+  findById(id: string): Promise<BookingWithEvent | null>;
+
+  /**
+   * In one transaction: marks the booking cancelled only if it is still
+   * confirmed, then returns its tickets to the event. Returns null (and
+   * changes nothing) if it was already cancelled.
+   */
+  cancelIfConfirmed(id: string, cancelledAt: Date): Promise<BookingWithEvent | null>;
 }
