@@ -3,7 +3,7 @@
 _Last updated: 2026-12-12 (after Phase 3)_
 
 ## Current phase
-**Phase 4 (Frontend): in progress.** Slice 1 is done: scaffold, design system, login, register and route guards. Next: the discovery home page and booking flow.
+**Phase 4 (Frontend): in progress.** Slices 1 and 2 are done: design system, login and register, landing page, event discovery with search and filters, event details with booking, and booking confirmation. Next: My Bookings with cancellation.
 
 ## Roadmap
 | Phase | Scope | Status |
@@ -12,7 +12,7 @@ _Last updated: 2026-12-12 (after Phase 3)_
 | 1 | Register, login, JWT guard, admin guard, admin seed | ✅ Done |
 | 2 | Events: create, list upcoming, get by id, search/filter, update, delete, add seats | ✅ Done |
 | 3 | Bookings: book, my bookings, cancel (transactions, no overselling) | ✅ Done |
-| 4 | Frontend: React + Tailwind SPA, customer and admin pages | 🚧 In progress (slice 1 of 4 done) |
+| 4 | Frontend: React + Tailwind SPA, customer and admin pages | 🚧 In progress (slices 1–2 of 4 done) |
 | 5 | Swagger/OpenAPI docs, README screenshots, test report, My AI Usage, prompts/ | Pending |
 | 6 | Optional: deployment, refresh tokens, digital tickets/QR, analytics | Pending |
 
@@ -32,14 +32,14 @@ _Last updated: 2026-12-12 (after Phase 3)_
 | `GET /api/bookings/me` | ✅ | `bookings.me.test.ts` |
 | `POST /api/bookings/:id/cancel`: owner only, before start, once, seats returned | ✅ | `bookings.cancel.test.ts`, incl. double-cancel race |
 | `POST /api/events/:id/add-seats` (admin) | ✅ | `events.addSeats.test.ts`, incl. 10 concurrent additions |
-| React + Tailwind SPA with all listed screens | 🚧 | Register and login done (`frontend/src/pages`); discovery, booking, My Bookings and admin to come |
+| React + Tailwind SPA with all listed screens | 🚧 | Done: register, login, landing, discover (search and filters), event details and booking, confirmation (`frontend/src/pages`). To come: My Bookings and admin |
 | README with setup, screenshots, My AI Usage | 🟡 Partial | `README.md` |
 | Test report | ❌ | Phase 5 |
 | `prompts/` with raw AI chat exports | ❌ | Export at the end; keep every session |
 
 ## Tests
 - **Backend: 151 written, 151 passing, 0 failing** (`cd backend && npm test`)
-- **Frontend: 20 written, 20 passing, 0 failing** (`cd frontend && npm test`): API error helpers, auth context, login and register pages, route guards
+- **Frontend: 55 written, 55 passing, 0 failing** (`cd frontend && npm test`): API error helpers, auth context, login and register, route guards, money and availability rules, event card, discover (search, filters, URL state, empty, error), event details (stepper, booking, sold out, started, failed booking), confirmation, app routing
 - Line coverage **98.6%** (`npm run test:coverage`)
 - Auth: service (unit), endpoints (integration), middleware, error handler, config, admin seed
 - Events: service rules (unit, fixed clock), create / read / search / update-delete / add-seats (integration, real test DB)
@@ -54,6 +54,6 @@ None known.
 - `authenticate` trusts the token's role until it expires; a demoted or deleted user keeps access until then.
 
 ## Next steps
-1. Phase 4, slice 2: discovery home (hero, category pills, search and filters, poster cards), event details with booking panel, booking confirmation.
-2. Phase 4, slice 3: My Bookings with cancellation. Slice 4: admin pages.
+1. Phase 4, slice 3: My Bookings (upcoming, past, cancelled) with cancel confirmation.
+2. Phase 4, slice 4: admin dashboard, event create/edit/delete, add seats.
 3. Phase 5: Swagger/OpenAPI, test report, screenshots, My AI Usage, prompts/.
