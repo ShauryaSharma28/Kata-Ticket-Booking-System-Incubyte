@@ -35,16 +35,42 @@ cd backend
 npm install
 cp .env.example .env        # set your Postgres password and a JWT secret
 cp .env.example .env.test   # point DATABASE_URL at ticket_booking_test
+npx prisma migrate dev      # create tables in the dev database
+npm run db:seed             # create the admin account (ADMIN_* in .env)
 npm run dev                 # http://localhost:4000/api/health
 npm test                    # run the test suite
 npm run test:coverage       # test suite with coverage report
+npm run typecheck           # type-check source and tests
 ```
 
 ### Frontend
 _Coming soon._
 
 ## API endpoints
-_Documented as they are implemented._
+
+All responses are JSON. Errors look like `{ "message": "...", "details"?: [...] }`.
+Protected routes need an `Authorization: Bearer <token>` header.
+
+### Auth
+
+| Method | Path | Auth | Body | Success |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | – | `{ name, email, password }` (password 8–72 chars) | `201 { user, token }` |
+| POST | `/api/auth/login` | – | `{ email, password }` | `200 { user, token }` |
+
+- Registration always creates a `USER`; a `role` in the body is ignored. Admins are created with `npm run db:seed`.
+- Errors: `400` invalid input (with per-field `details`), `401` wrong credentials, `409` email already registered.
+- Tokens are HS256 JWTs carrying the user id (`sub`) and `role`, valid for `JWT_EXPIRES_IN` (default 1 day).
+
+| Status | Meaning across the API |
+|---|---|
+| 400 | Invalid input or malformed JSON |
+| 401 | Missing, invalid or expired token |
+| 403 | Logged in but not allowed (e.g. not an admin) |
+| 404 | Resource or route not found |
+| 409 | Conflicts with existing data (duplicate email/event code) |
+
+_Events and bookings endpoints are added in the next phases._
 
 ## Test report
 _To be added._
