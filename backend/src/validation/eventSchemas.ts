@@ -82,3 +82,21 @@ export const searchEventsSchema = z
       ctx.addIssue({ code: 'custom', path: ['maxPrice'], message: 'maxPrice must not be below minPrice' });
     }
   });
+
+/**
+ * Partial update: any event field except seats, at least one required.
+ * Seats are rejected with a pointer to add-seats rather than silently ignored.
+ */
+export const updateEventSchema = z
+  .object({
+    code: eventFields.code.optional(),
+    name: eventFields.name.optional(),
+    venue: eventFields.venue.optional(),
+    category: eventFields.category.optional(),
+    dateTime: eventFields.dateTime.optional(),
+    ticketPrice: eventFields.ticketPrice.optional(),
+    seatsAvailable: z
+      .never({ error: 'Seats cannot be edited here; use POST /api/events/:id/add-seats' })
+      .optional(),
+  })
+  .refine((changes) => Object.keys(changes).length > 0, { error: 'Provide at least one field to update' });

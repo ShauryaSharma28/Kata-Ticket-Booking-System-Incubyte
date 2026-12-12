@@ -21,4 +21,13 @@ export class EventController {
   getById = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     res.json(await this.eventService.getById(req.params.id));
   };
+
+  update = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    res.json(await this.eventService.update(req.params.id, req.body));
+  };
+
+  delete = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    await this.eventService.delete(req.params.id);
+    res.status(204).end();
+  };
 }

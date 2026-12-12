@@ -1,4 +1,10 @@
-import { normaliseEventCode, type Event, type EventSearchCriteria, type NewEvent } from '../domain/event';
+import {
+  normaliseEventCode,
+  type Event,
+  type EventSearchCriteria,
+  type EventUpdate,
+  type NewEvent,
+} from '../domain/event';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/httpErrors';
 import type { EventRepository } from '../repositories/eventRepository';
 import type { Clock } from './clock';
@@ -34,6 +40,29 @@ export class EventService {
       throw new NotFoundError('Event not found');
     }
     return event;
+  }
+
+  /** Applies a partial update. Seats are not part of EventUpdate; see add-seats. */
+  async update(id: string, changes: EventUpdate): Promise<Event> {
+    const existing = await this.getById(id);
+    const update: EventUpdate = { ...changes };
+
+    if (changes.dateTime) {
+      this.assertInFuture(changes.dateTime);
+    }
+    if (changes.code !== undefined) {
+      update.code = normaliseEventCode(changes.code);
+      if (update.code !== existing.code) {
+        await this.assertCodeAvailable(update.code);
+      }
+    }
+
+    return this.events.update(id, update);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.getById(id);
+    await this.events.delete(id);
   }
 
   private assertInFuture(dateTime: Date): void {

@@ -55,12 +55,12 @@ export class PrismaEventRepository implements EventRepository {
     return rows.map(toEvent);
   }
 
-  async update(_id: string, _data: EventUpdate): Promise<Event> {
-    throw new Error('Not implemented yet');
+  async update(id: string, data: EventUpdate): Promise<Event> {
+    return toEvent(await this.db.event.update({ where: { id }, data }));
   }
 
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented yet');
+  async delete(id: string): Promise<void> {
+    await this.db.event.delete({ where: { id } });
   }
 
   async addSeats(_id: string, _seats: number): Promise<Event> {
