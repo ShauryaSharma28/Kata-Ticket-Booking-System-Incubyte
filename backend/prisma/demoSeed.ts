@@ -3,7 +3,7 @@ import { prisma } from '../src/lib/prisma';
 import { demoEvents } from './demoEvents';
 
 /**
- * Adds fictional demo events to the DEVELOPMENT database (`npm run db:seed:demo`).
+ * Adds fictional demo events (`npm run db:seed:demo`), for development and the public demo.
  * Safe to re-run: events whose code already exists are skipped.
  */
 async function main(): Promise<void> {

@@ -67,6 +67,10 @@ In production, set `VITE_API_URL` to the deployed API's `/api` URL.
 - Loading skeletons, empty states, error messages with retry, toasts, keyboard-accessible dialogs and tabs, responsive layouts, and reduced-motion support.
 - The UI only explains the rules; the API enforces every one of them.
 
+## Deployment
+
+The API runs on Render, the database on Neon and the frontend on Vercel, all on free plans. The configuration is in the repo ([`render.yaml`](render.yaml), [`frontend/vercel.json`](frontend/vercel.json)), and [DEPLOYMENT.md](DEPLOYMENT.md) has the step-by-step guide.
+
 ## API endpoints
 
 All responses are JSON. Errors look like `{ "message": "...", "details"?: [...] }`.
