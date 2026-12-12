@@ -1,0 +1,55 @@
+import type { Event as EventRow, PrismaClient } from '@prisma/client';
+import type { Event, EventSearchCriteria, EventUpdate, NewEvent } from '../domain/event';
+import type { EventRepository } from './eventRepository';
+
+/** Converts a database row (Decimal price, timestamps) into the domain Event. */
+function toEvent(row: EventRow): Event {
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    venue: row.venue,
+    category: row.category,
+    dateTime: row.dateTime,
+    ticketPrice: row.ticketPrice.toNumber(),
+    seatsAvailable: row.seatsAvailable,
+  };
+}
+
+export class PrismaEventRepository implements EventRepository {
+  constructor(private readonly db: PrismaClient) {}
+
+  async create(data: NewEvent): Promise<Event> {
+    return toEvent(await this.db.event.create({ data }));
+  }
+
+  async findById(id: string): Promise<Event | null> {
+    const row = await this.db.event.findUnique({ where: { id } });
+    return row ? toEvent(row) : null;
+  }
+
+  async findByCode(code: string): Promise<Event | null> {
+    const row = await this.db.event.findUnique({ where: { code } });
+    return row ? toEvent(row) : null;
+  }
+
+  async listUpcoming(_now: Date): Promise<Event[]> {
+    throw new Error('Not implemented yet');
+  }
+
+  async search(_criteria: EventSearchCriteria): Promise<Event[]> {
+    throw new Error('Not implemented yet');
+  }
+
+  async update(_id: string, _data: EventUpdate): Promise<Event> {
+    throw new Error('Not implemented yet');
+  }
+
+  async delete(_id: string): Promise<void> {
+    throw new Error('Not implemented yet');
+  }
+
+  async addSeats(_id: string, _seats: number): Promise<Event> {
+    throw new Error('Not implemented yet');
+  }
+}
