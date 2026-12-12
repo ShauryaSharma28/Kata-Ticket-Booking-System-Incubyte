@@ -41,7 +41,20 @@ describe('POST /api/events', () => {
       dateTime: body.dateTime,
       ticketPrice: 49.99,
       seatsAvailable: 100,
+      imageUrl: null,
     });
+  });
+
+  it('stores an optional https poster image URL', async () => {
+    const imageUrl = 'https://images.example.com/rock-night.jpg';
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send({ ...validEvent(), imageUrl });
+
+    expect(response.status).toBe(201);
+    expect(response.body.imageUrl).toBe(imageUrl);
   });
 
   it('returns 401 without a token', async () => {
@@ -87,6 +100,8 @@ describe('POST /api/events', () => {
     ['seats are negative', { seatsAvailable: -5 }, 'seatsAvailable'],
     ['date is not a date', { dateTime: 'next friday' }, 'dateTime'],
     ['code has spaces', { code: 'ROCK 2027' }, 'code'],
+    ['image URL is not a URL', { imageUrl: 'poster.jpg' }, 'imageUrl'],
+    ['image URL is not https', { imageUrl: 'javascript:alert(1)' }, 'imageUrl'],
   ])('returns 400 when %s', async (_case, override, field) => {
     const response = await request(app)
       .post('/api/events')

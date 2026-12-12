@@ -18,7 +18,7 @@ describe('EventService.create', () => {
   it('creates the event and stores the code trimmed and upper-cased', async () => {
     const event = await eventService.create({ ...concert, code: '  rock-2027 ' });
 
-    expect(event).toEqual({ ...concert, id: expect.any(String), code: 'ROCK-2027' });
+    expect(event).toEqual({ ...concert, id: expect.any(String), code: 'ROCK-2027', imageUrl: null });
     expect(events.events.size).toBe(1);
   });
 
