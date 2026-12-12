@@ -64,6 +64,7 @@ In production, set `VITE_API_URL` to the deployed API's `/api` URL.
 - **Event details** with a booking panel: the quantity stepper stops at the seats left, the total updates live, and sold-out or started events explain why they can't be booked.
 - **Booking confirmation** shown as a ticket with a booking reference.
 - **My Bookings** with Upcoming / Past / Cancelled tabs; upcoming bookings can be cancelled after a confirmation dialog.
+- **Admin pages** (admins only; the nav shows an Admin link): a list of upcoming events with totals, **create** and **edit** forms with a live card preview and the API's validation messages next to each field, **add seats** in a dialog, and **delete** after a confirmation. Seats are never edited directly, only added, and an event that already has bookings can't be deleted, so booking history stays intact.
 - Loading skeletons, empty states, error messages with retry, toasts, keyboard-accessible dialogs and tabs, responsive layouts, and reduced-motion support.
 - The UI only explains the rules; the API enforces every one of them.
 

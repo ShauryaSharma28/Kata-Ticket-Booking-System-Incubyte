@@ -79,4 +79,18 @@ describe('CreateEventPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('An event with code JAZZ-27 already exists');
   });
+
+  it("clears a field's error as soon as the admin edits that field", async () => {
+    vi.mocked(eventsApi.createEvent).mockRejectedValue(
+      apiError(400, { message: 'Invalid request', details: [{ field: 'name', message: 'Name is required' }] }),
+    );
+    const { user } = renderCreate();
+
+    await user.click(screen.getByRole('button', { name: 'Create event' }));
+    expect(await screen.findByText('Name is required')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Event name'), 'J');
+
+    expect(screen.queryByText('Name is required')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Event name')).not.toHaveAttribute('aria-invalid');
+  });
 });
