@@ -26,6 +26,18 @@ describe('errorHandler', () => {
     expect(response.body).toEqual({ message: 'A record with this value already exists' });
   });
 
+  it('maps a foreign-key violation (P2003) to 409, e.g. deleting an event that just got a booking', async () => {
+    const error = new Prisma.PrismaClientKnownRequestError('Foreign key constraint failed', {
+      code: 'P2003',
+      clientVersion: 'test',
+    });
+
+    const response = await request(appThrowing(error)).get('/boom');
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'This record is still in use by other records' });
+  });
+
   it('hides unexpected errors behind a generic 500 message', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 

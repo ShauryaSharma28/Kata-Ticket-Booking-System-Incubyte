@@ -1,7 +1,8 @@
 import { EventService } from '../../src/services/eventService';
 import { ConflictError, NotFoundError, ValidationError } from '../../src/errors/httpErrors';
+import { BookingService } from '../../src/services/bookingService';
 import { NOW, sampleNewEvent } from '../helpers/eventFixtures';
-import { fixedClock, InMemoryEventRepository } from '../helpers/fakes';
+import { fixedClock, InMemoryBookingRepository, InMemoryEventRepository } from '../helpers/fakes';
 
 const base = sampleNewEvent();
 
@@ -61,5 +62,17 @@ describe('EventService.delete', () => {
     const eventService = new EventService(new InMemoryEventRepository(), fixedClock(NOW));
 
     await expect(eventService.delete('missing')).rejects.toThrow(new NotFoundError('Event not found'));
+  });
+
+  it('refuses to delete an event that has bookings, to preserve booking history', async () => {
+    const events = new InMemoryEventRepository();
+    const eventService = new EventService(events, fixedClock(NOW));
+    const { id } = await events.create(base);
+    await new BookingService(new InMemoryBookingRepository(events), events, fixedClock(NOW)).book('alice', id, 1);
+
+    await expect(eventService.delete(id)).rejects.toThrow(
+      new ConflictError('Cannot delete an event that has bookings'),
+    );
+    expect(events.events.has(id)).toBe(true);
   });
 });

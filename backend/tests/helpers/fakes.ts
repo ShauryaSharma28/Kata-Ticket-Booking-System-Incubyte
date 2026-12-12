@@ -7,6 +7,8 @@ import { UnauthorizedError } from '../../src/errors/httpErrors';
 import type { Event, EventSearchCriteria, EventUpdate, NewEvent } from '../../src/domain/event';
 import type { EventRepository } from '../../src/repositories/eventRepository';
 import type { Clock } from '../../src/services/clock';
+import type { BookingWithEvent, NewBooking } from '../../src/domain/booking';
+import type { BookingRepository } from '../../src/repositories/bookingRepository';
 
 /** Stores users in a Map so service logic can be tested without a database. */
 export class InMemoryUserRepository implements UserRepository {
@@ -53,6 +55,8 @@ export class FakeTokenService implements TokenService {
 /** Stores events in a Map. Search filtering is tested against the real database instead. */
 export class InMemoryEventRepository implements EventRepository {
   readonly events = new Map<string, Event>();
+  /** Ids of events that have at least one booking (filled by InMemoryBookingRepository). */
+  readonly eventsWithBookings = new Set<string>();
 
   async create(data: NewEvent): Promise<Event> {
     const event: Event = { id: randomUUID(), ...data };
@@ -88,6 +92,10 @@ export class InMemoryEventRepository implements EventRepository {
     this.events.delete(id);
   }
 
+  async hasBookings(id: string): Promise<boolean> {
+    return this.eventsWithBookings.has(id);
+  }
+
   async addSeats(id: string, seats: number): Promise<Event> {
     const event = this.events.get(id)!;
     const updated = { ...event, seatsAvailable: event.seatsAvailable + seats };
@@ -99,4 +107,53 @@ export class InMemoryEventRepository implements EventRepository {
 /** A clock frozen at one moment, so date rules are tested deterministically. */
 export function fixedClock(now: Date): Clock {
   return { now: () => now };
+}
+
+/**
+ * Keeps bookings in a Map and mimics the atomic "only if enough seats" rule
+ * of the real repository against an InMemoryEventRepository.
+ */
+export class InMemoryBookingRepository implements BookingRepository {
+  readonly bookings = new Map<string, BookingWithEvent>();
+
+  constructor(private readonly events: InMemoryEventRepository) {}
+
+  async createIfSeatsAvailable(data: NewBooking): Promise<BookingWithEvent | null> {
+    const event = this.events.events.get(data.eventId);
+    if (!event || event.seatsAvailable < data.tickets) return null;
+
+    this.events.events.set(event.id, { ...event, seatsAvailable: event.seatsAvailable - data.tickets });
+    const { id, code, name, venue, category, dateTime } = event;
+    const booking: BookingWithEvent = {
+      id: randomUUID(),
+      ...data,
+      status: 'confirmed',
+      bookedAt: new Date(),
+      cancelledAt: null,
+      event: { id, code, name, venue, category, dateTime },
+    };
+    this.bookings.set(booking.id, booking);
+    this.events.eventsWithBookings.add(event.id);
+    return booking;
+  }
+
+  async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return [...this.bookings.values()]
+      .filter((booking) => booking.userId === userId)
+      .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime());
+  }
+
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    return this.bookings.get(id) ?? null;
+  }
+
+  async cancelIfConfirmed(id: string, cancelledAt: Date): Promise<BookingWithEvent | null> {
+    const booking = this.bookings.get(id);
+    if (!booking || booking.status !== 'confirmed') return null;
+
+    const cancelled: BookingWithEvent = { ...booking, status: 'cancelled', cancelledAt };
+    this.bookings.set(id, cancelled);
+    await this.events.addSeats(booking.eventId, booking.tickets);
+    return cancelled;
+  }
 }

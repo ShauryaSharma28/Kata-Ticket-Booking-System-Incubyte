@@ -10,6 +10,8 @@ export interface EventRepository {
   search(criteria: EventSearchCriteria): Promise<Event[]>;
   update(id: string, data: EventUpdate): Promise<Event>;
   delete(id: string): Promise<void>;
+  /** True if any booking (confirmed or cancelled) references the event. */
+  hasBookings(id: string): Promise<boolean>;
   /** Atomically increases seatsAvailable. */
   addSeats(id: string, seats: number): Promise<Event>;
 }

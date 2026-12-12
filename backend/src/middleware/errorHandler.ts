@@ -3,6 +3,15 @@ import { Prisma } from '@prisma/client';
 import { HttpError } from '../errors/httpErrors';
 
 /**
+ * Database errors that are a client-visible conflict rather than a bug.
+ * They occur when two requests race past the services' own checks.
+ */
+const prismaConflicts: Record<string, string> = {
+  P2002: 'A record with this value already exists', // unique constraint
+  P2003: 'This record is still in use by other records', // foreign key (ON DELETE RESTRICT)
+};
+
+/**
  * Last middleware in the chain: turns any thrown error into a JSON response.
  * Known errors keep their status; anything unexpected becomes a 500 without leaking internals.
  */
@@ -19,9 +28,8 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
-  // A unique constraint can still fail if two requests race past the service's own check.
-  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-    res.status(409).json({ message: 'A record with this value already exists' });
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code in prismaConflicts) {
+    res.status(409).json({ message: prismaConflicts[err.code] });
     return;
   }
 
