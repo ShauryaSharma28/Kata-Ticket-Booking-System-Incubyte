@@ -7,6 +7,8 @@ import { UnauthorizedError } from '../../src/errors/httpErrors';
 import type { Event, EventSearchCriteria, EventUpdate, NewEvent } from '../../src/domain/event';
 import type { EventRepository } from '../../src/repositories/eventRepository';
 import type { Clock } from '../../src/services/clock';
+import type { BookingWithEvent, NewBooking } from '../../src/domain/booking';
+import type { BookingRepository } from '../../src/repositories/bookingRepository';
 
 /** Stores users in a Map so service logic can be tested without a database. */
 export class InMemoryUserRepository implements UserRepository {
@@ -99,4 +101,32 @@ export class InMemoryEventRepository implements EventRepository {
 /** A clock frozen at one moment, so date rules are tested deterministically. */
 export function fixedClock(now: Date): Clock {
   return { now: () => now };
+}
+
+/**
+ * Keeps bookings in a Map and mimics the atomic "only if enough seats" rule
+ * of the real repository against an InMemoryEventRepository.
+ */
+export class InMemoryBookingRepository implements BookingRepository {
+  readonly bookings = new Map<string, BookingWithEvent>();
+
+  constructor(private readonly events: InMemoryEventRepository) {}
+
+  async createIfSeatsAvailable(data: NewBooking): Promise<BookingWithEvent | null> {
+    const event = this.events.events.get(data.eventId);
+    if (!event || event.seatsAvailable < data.tickets) return null;
+
+    this.events.events.set(event.id, { ...event, seatsAvailable: event.seatsAvailable - data.tickets });
+    const { id, code, name, venue, category, dateTime } = event;
+    const booking: BookingWithEvent = {
+      id: randomUUID(),
+      ...data,
+      status: 'confirmed',
+      bookedAt: new Date(),
+      cancelledAt: null,
+      event: { id, code, name, venue, category, dateTime },
+    };
+    this.bookings.set(booking.id, booking);
+    return booking;
+  }
 }
