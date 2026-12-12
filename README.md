@@ -70,7 +70,28 @@ Protected routes need an `Authorization: Bearer <token>` header.
 | 404 | Resource or route not found |
 | 409 | Conflicts with existing data (duplicate email/event code) |
 
-_Events and bookings endpoints are added in the next phases._
+### Events
+
+All event routes need a logged-in user. 🔒 = admin only.
+
+| Method | Path | Body / query | Success |
+|---|---|---|---|
+| GET | `/api/events` | – | `200` upcoming events, soonest first |
+| GET | `/api/events/search` | `?name=&venue=&category=&from=&to=&minPrice=&maxPrice=` | `200` matching upcoming events |
+| GET | `/api/events/:id` | – | `200` event |
+| POST 🔒 | `/api/events` | `{ code, name, venue, category, dateTime, ticketPrice, seatsAvailable }` | `201` event |
+| PUT 🔒 | `/api/events/:id` | any of `{ code, name, venue, category, dateTime, ticketPrice }` | `200` event |
+| DELETE 🔒 | `/api/events/:id` | – | `204` |
+| POST 🔒 | `/api/events/:id/add-seats` | `{ seats }` (whole number ≥ 1) | `200` event |
+
+Event rules:
+- **Codes are unique**, case-insensitive (stored upper-case). A duplicate on create or update returns `409` with `"An event with code X already exists"`. The database also has a `UNIQUE` constraint as a final guard.
+- `category` is one of `concert`, `conference`, `sports`, `theatre`. `dateTime` is an ISO 8601 timestamp and must be in the future.
+- `ticketPrice` ≥ 0 with at most 2 decimals (stored as `DECIMAL(10,2)`). `seatsAvailable` is a whole number ≥ 0, also enforced by a database `CHECK` constraint.
+- Seats can't be set through `PUT`. They change only through add-seats (an atomic increment) and, from Phase 3, bookings and cancellations.
+- Search: `name` and `venue` match part of the text, ignoring case. `from`/`to` accept `YYYY-MM-DD` (the whole day) or a timestamp. Ranges are inclusive. Past events are never returned.
+
+_Bookings endpoints are added in Phase 3._
 
 ## Test report
 _To be added._
