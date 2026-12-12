@@ -39,7 +39,7 @@ _Last updated: 2026-12-12 (after Phase 3)_
 
 ## Tests
 - **Backend: 157 written, 157 passing, 0 failing** (`cd backend && npm test`)
-- **Frontend: 70 written, 70 passing, 0 failing** (`cd frontend && npm test`): API error helpers, auth context, login and register, route guards, money and availability rules, event card, discover (search, filters, URL state, empty, error), event details (stepper, booking, sold out, started, failed booking), confirmation, booking grouping, confirm dialog, My Bookings (tabs, cancel, keep, failed cancel, empty, error), app routing
+- **Frontend: 76 written, 76 passing, 0 failing** (`cd frontend && npm test`): API error helpers, auth context, login and register, route guards, money and availability rules, event card (incl. Book button, disabled when sold out or started), discover (incl. booking from the list) (search, filters, URL state, empty, error), event details (stepper, booking, sold out, started, failed booking), confirmation, booking grouping, confirm dialog, My Bookings (tabs, cancel, keep, failed cancel, empty, error), app routing
 - Line coverage **98.6%** (`npm run test:coverage`)
 - Auth: service (unit), endpoints (integration), middleware, error handler, config, admin seed
 - Events: service rules (unit, fixed clock), create / read / search / update-delete / add-seats (integration, real test DB)
