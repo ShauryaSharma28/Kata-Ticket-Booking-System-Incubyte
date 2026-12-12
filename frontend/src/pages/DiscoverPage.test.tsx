@@ -1,17 +1,25 @@
 import { screen, within } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useLocation } from 'react-router';
 import { DiscoverPage } from './DiscoverPage';
+import * as bookingsApi from '../api/bookingsApi';
 import * as eventsApi from '../api/eventsApi';
 import { apiError } from '../test/apiErrors';
-import { makeEvent } from '../test/fixtures';
+import { makeBooking, makeEvent } from '../test/fixtures';
 import { renderWithProviders, userSession } from '../test/render';
 
 vi.mock('../api/eventsApi');
+vi.mock('../api/bookingsApi');
+
+function ConfirmationProbe() {
+  const { state } = useLocation();
+  return <h1>Confirmation for {state?.booking?.tickets} tickets</h1>;
+}
 
 function renderDiscover(route = '/') {
   return renderWithProviders(
     <Routes>
       <Route path="/" element={<DiscoverPage />} />
+      <Route path="/booking-confirmed" element={<ConfirmationProbe />} />
     </Routes>,
     { route, session: userSession },
   );
@@ -132,5 +140,49 @@ describe('DiscoverPage', () => {
     renderDiscover('/?from=2027-05-01&to=2027-01-01');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('"to" must not be before "from"');
+  });
+
+  it('books tickets straight from the event list', async () => {
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([neon, derby]);
+    vi.mocked(bookingsApi.bookTickets).mockResolvedValue(makeBooking({ tickets: 2 }));
+    const { user } = renderDiscover();
+    const card = await screen.findByRole('article', { name: 'City Derby Night' });
+
+    await user.click(within(card).getByRole('button', { name: 'Book tickets for City Derby Night' }));
+    const dialog = screen.getByRole('dialog', { name: 'City Derby Night' });
+    await user.click(within(dialog).getByRole('button', { name: 'More tickets' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Book 2 tickets' }));
+
+    expect(bookingsApi.bookTickets).toHaveBeenCalledWith('e2', 2);
+    expect(await screen.findByRole('heading', { name: 'Confirmation for 2 tickets' })).toBeInTheDocument();
+  });
+
+  it('closes the booking dialog without booking', async () => {
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([neon]);
+    const { user } = renderDiscover();
+    const card = await screen.findByRole('article', { name: 'Neon Skyline Live' });
+
+    await user.click(within(card).getByRole('button', { name: 'Book tickets for Neon Skyline Live' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(bookingsApi.bookTickets).not.toHaveBeenCalled();
+  });
+
+  it('shows why a quick booking failed and refreshes that event', async () => {
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([makeEvent({ id: 'e1', name: 'Neon Skyline Live', seatsAvailable: 5 })]);
+    vi.mocked(eventsApi.getEvent).mockResolvedValue(makeEvent({ id: 'e1', name: 'Neon Skyline Live', seatsAvailable: 1 }));
+    vi.mocked(bookingsApi.bookTickets).mockRejectedValue(apiError(409, { message: 'Only 1 seat left' }));
+    const { user } = renderDiscover();
+    const card = await screen.findByRole('article', { name: 'Neon Skyline Live' });
+
+    await user.click(within(card).getByRole('button', { name: 'Book tickets for Neon Skyline Live' }));
+    const dialog = screen.getByRole('dialog', { name: 'Neon Skyline Live' });
+    await user.click(within(dialog).getByRole('button', { name: 'More tickets' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Book 2 tickets' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Only 1 seat left');
+    expect(eventsApi.getEvent).toHaveBeenCalledWith('e1');
+    expect(await within(dialog).findByText('Only 1 left')).toBeInTheDocument();
   });
 });
