@@ -129,4 +129,10 @@ export class InMemoryBookingRepository implements BookingRepository {
     this.bookings.set(booking.id, booking);
     return booking;
   }
+
+  async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return [...this.bookings.values()]
+      .filter((booking) => booking.userId === userId)
+      .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime());
+  }
 }
