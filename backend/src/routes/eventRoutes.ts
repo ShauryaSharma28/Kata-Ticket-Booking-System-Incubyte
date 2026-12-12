@@ -5,7 +5,12 @@ import { requireAdmin } from '../middleware/requireAdmin';
 import { validateBody } from '../middleware/validateBody';
 import { validateQuery } from '../middleware/validateQuery';
 import type { TokenService } from '../services/tokenService';
-import { createEventSchema, searchEventsSchema, updateEventSchema } from '../validation/eventSchemas';
+import {
+  addSeatsSchema,
+  createEventSchema,
+  searchEventsSchema,
+  updateEventSchema,
+} from '../validation/eventSchemas';
 
 /** Every events route needs a logged-in user; changes additionally need an admin. */
 export function eventRoutes(controller: EventController, tokens: TokenService): Router {
@@ -19,6 +24,7 @@ export function eventRoutes(controller: EventController, tokens: TokenService): 
   router.get('/:id', controller.getById);
   router.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', requireAdmin, controller.delete);
+  router.post('/:id/add-seats', requireAdmin, validateBody(addSeatsSchema), controller.addSeats);
 
   return router;
 }

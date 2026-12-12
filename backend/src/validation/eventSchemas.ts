@@ -100,3 +100,11 @@ export const updateEventSchema = z
       .optional(),
   })
   .refine((changes) => Object.keys(changes).length > 0, { error: 'Provide at least one field to update' });
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({ error: 'Seats must be a number' })
+    .int({ error: 'Seats must be a whole number' })
+    .min(1, { error: 'Add at least 1 seat' })
+    .max(100_000, { error: 'Cannot add more than 100000 seats at once' }),
+});

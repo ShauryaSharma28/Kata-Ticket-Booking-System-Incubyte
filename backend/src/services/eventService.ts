@@ -65,6 +65,14 @@ export class EventService {
     await this.events.delete(id);
   }
 
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const event = await this.getById(id);
+    if (event.dateTime <= this.clock.now()) {
+      throw new ValidationError('Cannot add seats to an event that has already started');
+    }
+    return this.events.addSeats(id, seats);
+  }
+
   private assertInFuture(dateTime: Date): void {
     if (dateTime <= this.clock.now()) {
       throw new ValidationError('Event date and time must be in the future');

@@ -63,7 +63,11 @@ export class PrismaEventRepository implements EventRepository {
     await this.db.event.delete({ where: { id } });
   }
 
-  async addSeats(_id: string, _seats: number): Promise<Event> {
-    throw new Error('Not implemented yet');
+  /**
+   * A single "SET seatsAvailable = seatsAvailable + n" statement, so concurrent
+   * additions cannot overwrite each other (no read-modify-write in application code).
+   */
+  async addSeats(id: string, seats: number): Promise<Event> {
+    return toEvent(await this.db.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } }));
   }
 }
