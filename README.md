@@ -91,7 +91,36 @@ Event rules:
 - Seats can't be set through `PUT`. They change only through add-seats (an atomic increment) and, from Phase 3, bookings and cancellations.
 - Search: `name` and `venue` match part of the text, ignoring case. `from`/`to` accept `YYYY-MM-DD` (the whole day) or a timestamp. Ranges are inclusive. Past events are never returned.
 
-_Bookings endpoints are added in Phase 3._
+### Bookings
+
+All booking routes need a logged-in user (any role).
+
+| Method | Path | Body | Success |
+|---|---|---|---|
+| POST | `/api/events/:id/book` | `{ "tickets": 2 }` | `201` booking |
+| GET | `/api/bookings/me` | – | `200` the caller's bookings, newest first |
+| POST | `/api/bookings/:id/cancel` | – | `200` the cancelled booking |
+
+A booking looks like:
+```json
+{
+  "id": "…", "userId": "…", "eventId": "…",
+  "tickets": 2, "unitPrice": 25, "totalPrice": 50,
+  "status": "confirmed", "bookedAt": "2027-01-01T10:00:00.000Z", "cancelledAt": null,
+  "event": { "id": "…", "code": "ROCK-2027", "name": "Rock Night", "venue": "Arena One", "category": "concert", "dateTime": "…" }
+}
+```
+
+Booking rules:
+- `tickets` must be a whole number ≥ 1 (`400` otherwise). More tickets than seats left, or a sold-out event, gives `409`. Seats never change on a rejected request.
+- Events that have already started can't be booked (`400`).
+- `unitPrice` is a snapshot of the ticket price at booking time; `totalPrice` = unitPrice × tickets, calculated in whole cents so it's exact. Later price changes don't affect existing bookings.
+- **No overselling:** seats are taken with a single conditional update (`… SET seatsAvailable = seatsAvailable - n WHERE seatsAvailable >= n`) inside a transaction with the booking insert. Of two simultaneous requests for the last seats, exactly one succeeds. Tests prove this, and also show a naive read-then-write version failing them.
+
+Cancellation rules:
+- Only the user who made the booking can cancel it (`403`), only before the event starts (`400`), and only once (`409`).
+- Cancelling sets `status: "cancelled"` and `cancelledAt`, and returns the tickets to the event in the same transaction. The booking record is kept.
+- Events with any bookings can't be deleted (`409`); the database's `ON DELETE RESTRICT` backs this up.
 
 ## Test report
 _To be added._
