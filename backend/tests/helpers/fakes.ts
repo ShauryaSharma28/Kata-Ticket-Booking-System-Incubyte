@@ -135,4 +135,18 @@ export class InMemoryBookingRepository implements BookingRepository {
       .filter((booking) => booking.userId === userId)
       .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime());
   }
+
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    return this.bookings.get(id) ?? null;
+  }
+
+  async cancelIfConfirmed(id: string, cancelledAt: Date): Promise<BookingWithEvent | null> {
+    const booking = this.bookings.get(id);
+    if (!booking || booking.status !== 'confirmed') return null;
+
+    const cancelled: BookingWithEvent = { ...booking, status: 'cancelled', cancelledAt };
+    this.bookings.set(id, cancelled);
+    await this.events.addSeats(booking.eventId, booking.tickets);
+    return cancelled;
+  }
 }
