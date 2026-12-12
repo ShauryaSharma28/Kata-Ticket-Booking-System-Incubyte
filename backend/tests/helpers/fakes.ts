@@ -55,6 +55,8 @@ export class FakeTokenService implements TokenService {
 /** Stores events in a Map. Search filtering is tested against the real database instead. */
 export class InMemoryEventRepository implements EventRepository {
   readonly events = new Map<string, Event>();
+  /** Ids of events that have at least one booking (filled by InMemoryBookingRepository). */
+  readonly eventsWithBookings = new Set<string>();
 
   async create(data: NewEvent): Promise<Event> {
     const event: Event = { id: randomUUID(), ...data };
@@ -88,6 +90,10 @@ export class InMemoryEventRepository implements EventRepository {
 
   async delete(id: string): Promise<void> {
     this.events.delete(id);
+  }
+
+  async hasBookings(id: string): Promise<boolean> {
+    return this.eventsWithBookings.has(id);
   }
 
   async addSeats(id: string, seats: number): Promise<Event> {
@@ -127,6 +133,7 @@ export class InMemoryBookingRepository implements BookingRepository {
       event: { id, code, name, venue, category, dateTime },
     };
     this.bookings.set(booking.id, booking);
+    this.events.eventsWithBookings.add(event.id);
     return booking;
   }
 

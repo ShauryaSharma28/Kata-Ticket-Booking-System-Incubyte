@@ -115,6 +115,20 @@ describe('DELETE /api/events/:id', () => {
     expect(await prisma.event.findUnique({ where: { id: eventId } })).not.toBeNull();
   });
 
+  it('returns 409 for an event with bookings, even cancelled ones, and keeps it', async () => {
+    const booked = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 1 });
+    await request(app).post(`/api/bookings/${booked.body.id}/cancel`).set('Authorization', userAuth);
+
+    const response = await request(app).delete(`/api/events/${eventId}`).set('Authorization', adminAuth);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'Cannot delete an event that has bookings' });
+    expect(await prisma.event.findUnique({ where: { id: eventId } })).not.toBeNull();
+  });
+
   it('returns 404 for an unknown event', async () => {
     const response = await request(app).delete(`/api/events/${UNKNOWN_ID}`).set('Authorization', adminAuth);
 
