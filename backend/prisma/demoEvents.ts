@@ -13,7 +13,8 @@ function inDays(days: number, hour: number): Date {
 }
 
 /**
- * DEVELOPMENT DEMO DATA ONLY: fictional events used to show the UI.
+ * DEMO DATA: fictional events used to show the UI, locally and on the public demo deployment.
+ * Never load this into a real production system.
  * Includes one sold-out and one nearly sold-out event to display those states.
  */
 export function demoEvents(): Prisma.EventCreateManyInput[] {

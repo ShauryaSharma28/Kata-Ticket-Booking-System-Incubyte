@@ -38,7 +38,7 @@ _Last updated: 2026-12-12 (after Phase 3)_
 | `prompts/` with raw AI chat exports | ❌ | Export at the end; keep every session |
 
 ## Tests
-- **Backend: 152 written, 152 passing, 0 failing** (`cd backend && npm test`)
+- **Backend: 157 written, 157 passing, 0 failing** (`cd backend && npm test`)
 - **Frontend: 70 written, 70 passing, 0 failing** (`cd frontend && npm test`): API error helpers, auth context, login and register, route guards, money and availability rules, event card, discover (search, filters, URL state, empty, error), event details (stepper, booking, sold out, started, failed booking), confirmation, booking grouping, confirm dialog, My Bookings (tabs, cancel, keep, failed cancel, empty, error), app routing
 - Line coverage **98.6%** (`npm run test:coverage`)
 - Auth: service (unit), endpoints (integration), middleware, error handler, config, admin seed
@@ -55,5 +55,5 @@ None known.
 
 ## Next steps
 1. Phase 4, slice 4: admin dashboard, event create/edit/delete, add seats.
-2. Deployment (hosted backend + database + frontend) so the app has a public link.
+2. Deployment: configuration and guide are ready (`render.yaml`, `frontend/vercel.json`, `DEPLOYMENT.md`, rehearsed locally in production mode). Waiting on the Neon, Render and Vercel accounts, then add the live link here, in the README and in the repo's Website field.
 3. Phase 5: Swagger/OpenAPI, test report, screenshots, My AI Usage, prompts/.
