@@ -1,4 +1,4 @@
-import { Compass, LogOut, ShieldCheck, Ticket } from 'lucide-react';
+import { Compass, LayoutDashboard, LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import { cn } from '../../lib/cn';
@@ -33,6 +33,12 @@ function Navbar() {
               <Ticket className="size-4 sm:hidden" aria-hidden />
               <span className="sr-only sm:not-sr-only">My Bookings</span>
             </NavLink>
+            {isAdmin && (
+              <NavLink to="/admin" className={navLinkClass}>
+                <LayoutDashboard className="size-4 sm:hidden" aria-hidden />
+                <span className="sr-only sm:not-sr-only">Admin</span>
+              </NavLink>
+            )}
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">

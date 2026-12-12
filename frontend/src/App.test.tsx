@@ -4,7 +4,7 @@ import { App } from './App';
 import * as eventsApi from './api/eventsApi';
 import { SESSION_KEY } from './auth/sessionStorage';
 import { makeEvent } from './test/fixtures';
-import { userSession } from './test/render';
+import { adminSession, userSession } from './test/render';
 
 vi.mock('./api/eventsApi');
 
@@ -62,5 +62,31 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: /your events/i })).toBeInTheDocument();
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
+  });
+
+  it('shows the Admin link only to admins', async () => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(adminSession));
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([]);
+    renderApp('/');
+
+    expect(await screen.findByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+  });
+
+  it('hides the Admin link from regular users', async () => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([]);
+    renderApp('/');
+
+    await screen.findByRole('link', { name: 'My Bookings' });
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('keeps regular users out of the admin pages', async () => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([]);
+    renderApp('/admin/events/new');
+
+    expect(await screen.findByText('No upcoming events yet')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Event code')).not.toBeInTheDocument();
   });
 });

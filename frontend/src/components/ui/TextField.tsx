@@ -9,7 +9,7 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /** Labelled input that shows its validation error underneath and marks itself invalid for screen readers. */
-export function TextField({ label, error, hint, icon, className, id, ...props }: TextFieldProps) {
+export function TextField({ label, error, hint, icon, className, id, onWheel, ...props }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
@@ -30,6 +30,11 @@ export function TextField({ label, error, hint, icon, className, id, ...props }:
             Boolean(icon) && 'pl-10',
             error ? 'border-rose-400/70 focus:ring-rose-400/40' : 'border-white/10 focus:border-brand-400/60 focus:ring-brand-400/30',
           )}
+          onWheel={(event) => {
+            // Browsers change a focused number when the page is scrolled over it; blurring prevents silent edits.
+            if (props.type === 'number') event.currentTarget.blur();
+            onWheel?.(event);
+          }}
           {...props}
         />
       </div>
