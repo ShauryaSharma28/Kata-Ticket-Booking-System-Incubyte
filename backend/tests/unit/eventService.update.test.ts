@@ -20,7 +20,7 @@ describe('EventService.update', () => {
   it('changes only the given fields', async () => {
     const updated = await eventService.update(eventId, { name: 'Rock Night Reloaded', ticketPrice: 59 });
 
-    expect(updated).toEqual({ ...base, id: eventId, name: 'Rock Night Reloaded', ticketPrice: 59 });
+    expect(updated).toEqual({ ...base, id: eventId, name: 'Rock Night Reloaded', ticketPrice: 59, imageUrl: null });
   });
 
   it('allows an event to keep its own code', async () => {

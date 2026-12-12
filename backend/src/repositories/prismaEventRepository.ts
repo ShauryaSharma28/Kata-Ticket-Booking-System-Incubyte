@@ -13,6 +13,7 @@ function toEvent(row: EventRow): Event {
     dateTime: row.dateTime,
     ticketPrice: row.ticketPrice.toNumber(),
     seatsAvailable: row.seatsAvailable,
+    imageUrl: row.imageUrl,
   };
 }
 

@@ -47,6 +47,8 @@ model Event {
   ticketPrice    Decimal  @db.Decimal(10, 2)
   /// Never negative: also enforced by a CHECK constraint in the migration.
   seatsAvailable Int
+  /// Optional https URL of a poster image shown by the frontend.
+  imageUrl       String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   bookings       Booking[]

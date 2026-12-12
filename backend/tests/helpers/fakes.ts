@@ -59,7 +59,7 @@ export class InMemoryEventRepository implements EventRepository {
   readonly eventsWithBookings = new Set<string>();
 
   async create(data: NewEvent): Promise<Event> {
-    const event: Event = { id: randomUUID(), ...data };
+    const event: Event = { id: randomUUID(), ...data, imageUrl: data.imageUrl ?? null };
     this.events.set(event.id, event);
     return event;
   }
