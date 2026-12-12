@@ -31,6 +31,16 @@ describe('GET /api/bookings/me', () => {
     expect(response.body[0]).toMatchObject({ tickets: 2, status: 'confirmed', event: { name: 'Jazz Evening' } });
   });
 
+  it("includes the event's poster image so bookings can be shown as tickets", async () => {
+    const auth = (await createUserWithToken('USER')).authHeader;
+    const gala = await insertEvent({ imageUrl: 'https://images.example.com/gala.jpg' });
+    await book(gala.id, 1, auth);
+
+    const response = await request(app).get('/api/bookings/me').set('Authorization', auth);
+
+    expect(response.body[0].event.imageUrl).toBe('https://images.example.com/gala.jpg');
+  });
+
   it('returns an empty list for a user without bookings', async () => {
     const auth = (await createUserWithToken('USER')).authHeader;
 
