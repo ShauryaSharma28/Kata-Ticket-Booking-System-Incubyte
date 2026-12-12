@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+
+/*
+ * EVENTRA design tokens. Every colour, font and animation the UI uses is
+ * defined here once, so the whole app stays visually consistent.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  /* Night-sky surfaces: page background through raised panels. */
+  --color-night-950: #070a14;
+  --color-night-900: #0b1020;
+  --color-night-800: #111833;
+  --color-night-700: #1a2242;
+  --color-night-600: #283158;
+
+  /* Stage-light accents. */
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-glow-400: #e879f9;
+  --color-glow-500: #d946ef;
+  --color-aqua-400: #22d3ee;
+
+  --animate-aurora: aurora 22s ease-in-out infinite alternate;
+  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(6%, -4%, 0) scale(1.12); }
+    100% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply min-h-screen bg-night-950 font-sans text-slate-100 antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-400;
+  }
+}
+
+@layer components {
+  /* Frosted-glass panel used for cards, forms and dialogs. */
+  .glass {
+    @apply border border-white/10 bg-night-800/60 shadow-xl shadow-black/30 backdrop-blur-xl;
+  }
+  /* Violet to fuchsia text, used for brand and key numbers. */
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-300 via-glow-400 to-aqua-400 bg-clip-text text-transparent;
+  }
+  /* Loading placeholder with a moving sheen. */
+  .skeleton {
+    @apply animate-shimmer rounded-xl bg-[linear-gradient(90deg,theme(--color-night-800)_0%,theme(--color-night-700)_50%,theme(--color-night-800)_100%)] bg-[length:200%_100%];
+  }
+}
+
+/* Respect users who ask the OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
