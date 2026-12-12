@@ -24,6 +24,7 @@ describe('BookingConfirmationPage', () => {
     expect(screen.getByText('₹4,998')).toBeInTheDocument();
     expect(screen.getByText('7F3C9A1E')).toBeInTheDocument();
     expect(screen.getByText('2 tickets')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /view my bookings/i })).toHaveAttribute('href', '/bookings');
   });
 
   it('goes home when opened without a booking (e.g. after a refresh)', () => {

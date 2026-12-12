@@ -33,6 +33,20 @@ describe('App routing', () => {
     expect(screen.getByRole('navigation')).toHaveTextContent('Asha');
   });
 
+  it('links logged-in users to My Bookings', async () => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+    vi.mocked(eventsApi.listUpcomingEvents).mockResolvedValue([]);
+    renderApp('/');
+
+    expect(await screen.findByRole('link', { name: 'My Bookings' })).toHaveAttribute('href', '/bookings');
+  });
+
+  it('asks visitors to log in before viewing their bookings', () => {
+    renderApp('/bookings');
+
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+  });
+
   it('asks visitors to log in before viewing an event', () => {
     renderApp('/events/e1');
 

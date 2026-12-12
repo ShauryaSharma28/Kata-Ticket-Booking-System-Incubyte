@@ -34,7 +34,13 @@ export function makeBooking(overrides: Partial<Booking> = {}): Booking {
     status: 'confirmed',
     bookedAt: new Date().toISOString(),
     cancelledAt: null,
-    event: { id: event.id, code: event.code, name: event.name, venue: event.venue, category: event.category, dateTime: event.dateTime },
+    event: { id: event.id, code: event.code, name: event.name, venue: event.venue, category: event.category, dateTime: event.dateTime, imageUrl: event.imageUrl },
     ...overrides,
   };
+}
+
+/** A booking for an event with the given name and start time. */
+export function bookingFor(name: string, dateTime: string, overrides: Partial<Booking> = {}): Booking {
+  const base = makeBooking(overrides);
+  return { ...base, event: { ...base.event, name, dateTime } };
 }

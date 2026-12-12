@@ -41,5 +41,5 @@ export interface Booking {
   status: BookingStatus;
   bookedAt: string;
   cancelledAt: string | null;
-  event: Pick<EventItem, 'id' | 'code' | 'name' | 'venue' | 'category' | 'dateTime'>;
+  event: Pick<EventItem, 'id' | 'code' | 'name' | 'venue' | 'category' | 'dateTime' | 'imageUrl'>;
 }
