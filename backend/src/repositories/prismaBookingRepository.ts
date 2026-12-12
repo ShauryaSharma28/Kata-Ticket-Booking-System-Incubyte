@@ -46,4 +46,13 @@ export class PrismaBookingRepository implements BookingRepository {
       return toBooking(row);
     });
   }
+
+  async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    const rows = await this.db.booking.findMany({
+      where: { userId },
+      include: { event: { select: eventSummary } },
+      orderBy: { bookedAt: 'desc' },
+    });
+    return rows.map(toBooking);
+  }
 }

@@ -46,4 +46,9 @@ export class BookingService {
     }
     return booking;
   }
+
+  /** All of a user's bookings, confirmed and cancelled, newest first. */
+  listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return this.bookings.listForUser(userId);
+  }
 }

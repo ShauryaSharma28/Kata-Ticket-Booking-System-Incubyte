@@ -7,4 +7,7 @@ export interface BookingRepository {
    * the booking. Returns null (and changes nothing) when there are not enough seats.
    */
   createIfSeatsAvailable(data: NewBooking): Promise<BookingWithEvent | null>;
+
+  /** A user's bookings (any status), newest first, with event details. */
+  listForUser(userId: string): Promise<BookingWithEvent[]>;
 }
