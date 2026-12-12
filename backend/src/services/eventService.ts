@@ -1,5 +1,5 @@
 import { normaliseEventCode, type Event, type NewEvent } from '../domain/event';
-import { ConflictError, ValidationError } from '../errors/httpErrors';
+import { ConflictError, NotFoundError, ValidationError } from '../errors/httpErrors';
 import type { EventRepository } from '../repositories/eventRepository';
 import type { Clock } from './clock';
 
@@ -16,6 +16,19 @@ export class EventService {
     await this.assertCodeAvailable(code);
 
     return this.events.create({ ...input, code });
+  }
+
+  /** Events that have not started yet, soonest first. */
+  listUpcoming(): Promise<Event[]> {
+    return this.events.listUpcoming(this.clock.now());
+  }
+
+  async getById(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    return event;
   }
 
   private assertInFuture(dateTime: Date): void {

@@ -11,7 +11,9 @@ export function eventRoutes(controller: EventController, tokens: TokenService): 
   const router = Router();
   router.use(authenticate(tokens));
 
+  router.get('/', controller.listUpcoming);
   router.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
+  router.get('/:id', controller.getById);
 
   return router;
 }

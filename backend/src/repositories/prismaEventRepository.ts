@@ -33,8 +33,9 @@ export class PrismaEventRepository implements EventRepository {
     return row ? toEvent(row) : null;
   }
 
-  async listUpcoming(_now: Date): Promise<Event[]> {
-    throw new Error('Not implemented yet');
+  async listUpcoming(now: Date): Promise<Event[]> {
+    const rows = await this.db.event.findMany({ where: { dateTime: { gt: now } }, orderBy: { dateTime: 'asc' } });
+    return rows.map(toEvent);
   }
 
   async search(_criteria: EventSearchCriteria): Promise<Event[]> {
