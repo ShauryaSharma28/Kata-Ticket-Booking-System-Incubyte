@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 C:/Users/Lenovo/Desktop/EventTicketBookingSystem/Kata-Ticket-Booking-System-Incubyte/frontend
+      Coverage enabled with v8
+
+
+ Test Files  20 passed (20)
+      Tests  101 passed (101)
+   Start at  21:19:12
+   Duration  25.02s (environment 43%, tests 21%, import 20%, setup 13%, transform 2%, worker 1%)
+
+Environment  jsdom was created 20 times · 65.75s total, 43% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 88.33% ( 583/660 )
+Branches     : 84.74% ( 361/426 )
+Functions    : 86.25% ( 207/240 )
+Lines        : 89% ( 510/573 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   88.33 |    84.74 |   86.25 |      89 |                   
+ src/api           |   32.65 |    55.55 |   11.76 |   33.33 |                   
+  authApi.ts       |       0 |      100 |       0 |       0 | 5-11              
+  bookingsApi.ts   |       0 |      100 |       0 |       0 | 6-19              
+  client.ts        |   30.76 |       25 |       0 |   30.76 | 17-21,25-31       
+  errors.ts        |   91.66 |       80 |     100 |     100 | 14-23             
+  eventsApi.ts     |       0 |      100 |       0 |       0 | 8-41              
+ src/auth          |   93.02 |    83.33 |     100 |      95 |                   
+  AuthContext.tsx  |   95.65 |       75 |     100 |     100 | 56                
+  guards.tsx       |    92.3 |    83.33 |     100 |    92.3 | 25                
+  ...ionStorage.ts |   85.71 |      100 |     100 |   85.71 | 21                
+ ...mponents/admin |   97.91 |     92.1 |     100 |   97.61 |                   
+  ...atsDialog.tsx |   94.73 |       50 |     100 |   94.44 | 35                
+ ...nents/bookings |     100 |    91.66 |     100 |     100 |                   
+  ...ingTicket.tsx |     100 |    91.66 |     100 |     100 | 84                
+ ...ponents/events |      92 |    97.72 |   81.81 |   93.18 |                   
+  BookingPanel.tsx |    91.3 |    95.23 |      75 |   94.73 | 78                
+  EventPoster.tsx  |   83.33 |      100 |      50 |   83.33 | 28                
+  FilterPanel.tsx  |   88.88 |      100 |   83.33 |   85.71 | 42                
+ src/components/ui |   78.75 |    75.29 |   77.77 |   83.82 |                   
+  Alert.tsx        |     100 |       60 |     100 |     100 | 7-13              
+  Modal.tsx        |   65.62 |       50 |   85.71 |   64.28 | 46,48-55,64       
+  SelectField.tsx  |     100 |    66.66 |     100 |     100 | 26-30,43          
+  TextField.tsx    |     100 |    95.65 |     100 |     100 | 35                
+  Toast.tsx        |      76 |    66.66 |   54.54 |   94.44 | 51                
+ src/lib           |     100 |     97.5 |     100 |     100 |                   
+  availability.ts  |     100 |    88.88 |     100 |     100 | 21                
+ src/pages         |    93.6 |    83.84 |    92.5 |   94.17 |                   
+  ...ationPage.tsx |     100 |    83.33 |     100 |     100 | 73                
+  DiscoverPage.tsx |   96.05 |    91.22 |   94.59 |   96.82 | 180,204           
+  ...tailsPage.tsx |   88.88 |       80 |    87.5 |    87.5 | 31,64-67          
+  ...kingsPage.tsx |   85.71 |    72.72 |   88.88 |    87.5 | 67-70,98          
+  NotFoundPage.tsx |       0 |      100 |       0 |       0 | 6                 
+ src/pages/admin   |   93.58 |    81.08 |   94.11 |   95.58 |                   
+  ...ventsPage.tsx |   94.23 |       80 |      92 |   95.45 | 119,128           
+  ...EventPage.tsx |   89.47 |    82.35 |     100 |   94.11 | 31                
+-------------------|---------|----------|---------|---------|-------------------

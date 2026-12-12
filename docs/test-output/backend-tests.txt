@@ -1,0 +1,41 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 C:/Users/Lenovo/Desktop/EventTicketBookingSystem/Kata-Ticket-Booking-System-Incubyte/backend
+      Coverage enabled with v8
+
+
+ Test Files  25 passed (25)
+      Tests  157 passed (157)
+   Start at  21:18:35
+   Duration  34.06s (import 48%, tests 41%, worker 5%, transform 4%, setup 2%)
+
+     Import  79 modules were evaluated 517 times · 9.39s total, 48% of tracked time
+             ~7.96s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 98.67% ( 297/301 )
+Branches     : 94.89% ( 130/137 )
+Functions    : 99.03% ( 103/104 )
+Lines        : 98.64% ( 292/296 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   98.67 |    94.89 |   99.03 |   98.64 |                   
+ src/middleware    |   97.29 |    92.85 |     100 |   97.29 |                   
+  requireAdmin.ts  |      80 |       75 |     100 |      80 | 7                 
+  validateBody.ts  |     100 |       75 |     100 |     100 | 12                
+ src/repositories  |   95.12 |       95 |   95.65 |   95.12 |                   
+  ...Repository.ts |      95 |    83.33 |     100 |      95 | 75                
+  ...Repository.ts |      75 |      100 |      75 |      75 | 13                
+ src/services      |      99 |    96.22 |     100 |   98.98 |                   
+  ...ingService.ts |     100 |    95.45 |     100 |     100 | 32                
+  ...kenService.ts |   88.88 |       80 |     100 |   88.88 | 25                
+ src/validation    |     100 |     87.5 |     100 |     100 |                   
+  eventSchemas.ts  |     100 |     87.5 |     100 |     100 | 45-56             
+-------------------|---------|----------|---------|---------|-------------------

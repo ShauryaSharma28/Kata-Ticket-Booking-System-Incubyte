@@ -3,6 +3,8 @@
 _Last updated: 2026-12-12 (after Phase 3)_
 
 ## Current phase
+**Phase 5 (Submission material): in progress.** Test report, screenshots and a draft of "My AI Usage" are in the README; the chat history goes into `prompts/` last.
+
 **Phase 4 (Frontend): done.** All four slices are complete: design system, login and register, landing page, event discovery with search and filters (with a Book button on every card), event details with booking, booking confirmation, My Bookings with cancellation, and the admin pages (manage events, create, edit, delete, add seats).
 
 ## Roadmap
@@ -55,4 +57,4 @@ None known.
 
 ## Next steps
 1. Deployment (optional in the brief): configuration and guide are ready (`render.yaml`, `frontend/vercel.json`, `DEPLOYMENT.md`, rehearsed locally in production mode). Waiting on the Neon, Render and Vercel accounts, then add the live link here, in the README and in the repo's Website field.
-2. Phase 5: Swagger/OpenAPI, test report, screenshots, My AI Usage, prompts/.
+2. Phase 5: finish "My AI Usage" in your own words; add the redacted chat transcript to `prompts/` at the very end. Done: test report (`docs/TEST_REPORT.md`), screenshots (`docs/screenshots/`). Swagger/OpenAPI is not required by the brief and is skipped; the README documents every endpoint.
