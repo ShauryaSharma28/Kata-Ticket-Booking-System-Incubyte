@@ -18,3 +18,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Frontend build output
+frontend/dist/
+
+# Local Claude Code preview configuration
+.claude/

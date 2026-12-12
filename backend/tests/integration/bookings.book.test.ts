@@ -43,6 +43,7 @@ describe('POST /api/events/:id/book', () => {
         venue: event.venue,
         category: 'concert',
         dateTime: event.dateTime.toISOString(),
+        imageUrl: null,
       },
     });
     expect(await seatsOf(event.id)).toBe(48);

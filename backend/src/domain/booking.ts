@@ -3,7 +3,7 @@ import type { Event } from './event';
 export type BookingStatus = 'confirmed' | 'cancelled';
 
 /** The event details shown alongside a booking. */
-export type EventSummary = Pick<Event, 'id' | 'code' | 'name' | 'venue' | 'category' | 'dateTime'>;
+export type EventSummary = Pick<Event, 'id' | 'code' | 'name' | 'venue' | 'category' | 'dateTime' | 'imageUrl'>;
 
 export interface Booking {
   id: string;

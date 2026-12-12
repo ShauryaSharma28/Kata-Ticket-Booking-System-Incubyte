@@ -33,7 +33,13 @@ export const eventFields = {
     .max(1_000_000, { error: 'Seats value is too large' }),
 };
 
-export const createEventSchema = z.object(eventFields);
+/** Only https URLs, so the page never loads insecure or script ("javascript:") URLs. */
+const imageUrl = z
+  .url({ protocol: /^https$/, error: 'Image URL must be a valid https URL' })
+  .max(2048, { error: 'Image URL is too long' })
+  .nullable();
+
+export const createEventSchema = z.object({ ...eventFields, imageUrl: imageUrl.optional() });
 
 /** Query parameters arrive as strings; an empty value counts as "not given". */
 const blankToUndefined = (value: unknown) => (value === '' ? undefined : value);
@@ -95,6 +101,7 @@ export const updateEventSchema = z
     category: eventFields.category.optional(),
     dateTime: eventFields.dateTime.optional(),
     ticketPrice: eventFields.ticketPrice.optional(),
+    imageUrl: imageUrl.optional(),
     seatsAvailable: z
       .never({ error: 'Seats cannot be edited here; use POST /api/events/:id/add-seats' })
       .optional(),

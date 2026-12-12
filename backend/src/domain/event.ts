@@ -11,9 +11,12 @@ export interface Event {
   dateTime: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  /** Optional https poster image; null when the event has none. */
+  imageUrl: string | null;
 }
 
-export type NewEvent = Omit<Event, 'id'>;
+/** Fields needed to create an event; imageUrl may be left out. */
+export type NewEvent = Omit<Event, 'id' | 'imageUrl'> & { imageUrl?: string | null };
 
 /**
  * Fields an admin may change with an update. Seats are excluded on purpose:

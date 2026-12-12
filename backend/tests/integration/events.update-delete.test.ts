@@ -40,6 +40,20 @@ describe('PUT /api/events/:id', () => {
     });
   });
 
+  it('sets and then clears the poster image URL', async () => {
+    const imageUrl = 'https://images.example.com/poster.jpg';
+
+    const set = await request(app).put(`/api/events/${eventId}`).set('Authorization', adminAuth).send({ imageUrl });
+    const cleared = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', adminAuth)
+      .send({ imageUrl: null });
+
+    expect(set.body.imageUrl).toBe(imageUrl);
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.imageUrl).toBeNull();
+  });
+
   it('returns 409 when the new code belongs to another event', async () => {
     await insertEvent({ code: 'JAZZ-2027' });
 
