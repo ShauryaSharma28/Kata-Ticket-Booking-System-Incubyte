@@ -8,6 +8,7 @@ import { BookingConfirmationPage } from './pages/BookingConfirmationPage';
 import { EventDetailsPage } from './pages/EventDetailsPage';
 import { HomeRoute } from './pages/HomeRoute';
 import { LoginPage } from './pages/LoginPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -25,6 +26,7 @@ export function App() {
             <Route element={<RequireAuth />}>
               <Route path="events/:id" element={<EventDetailsPage />} />
               <Route path="booking-confirmed" element={<BookingConfirmationPage />} />
+              <Route path="bookings" element={<MyBookingsPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

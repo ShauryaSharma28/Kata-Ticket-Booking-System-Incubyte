@@ -1,8 +1,9 @@
-import { ArrowRight, CalendarDays, CircleCheckBig, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, CalendarDays, CircleCheckBig, Clock, MapPin, Ticket } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router';
 import type { Booking, EventItem } from '../api/types';
 import { CategoryChip } from '../components/events/CategoryChip';
 import { EventPoster } from '../components/events/EventPoster';
+import { bookingReference } from '../lib/bookingReference';
 import { formatDate, formatTime } from '../lib/dates';
 import { formatPrice } from '../lib/money';
 
@@ -10,9 +11,6 @@ interface ConfirmationState {
   booking: Booking;
   event: EventItem;
 }
-
-/** Short, readable booking reference taken from the booking's UUID. */
-export const bookingReference = (bookingId: string) => bookingId.slice(0, 8).toUpperCase();
 
 /**
  * Shown straight after a successful booking. The booking arrives in router
@@ -82,7 +80,10 @@ export function BookingConfirmationPage() {
         </dl>
       </article>
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link to="/bookings" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 font-semibold text-white transition hover:bg-white/10">
+          <Ticket className="size-4" aria-hidden /> View my bookings
+        </Link>
         <Link to="/" className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-glow-500 px-6 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:brightness-110">
           Discover more events <ArrowRight className="size-4" aria-hidden />
         </Link>

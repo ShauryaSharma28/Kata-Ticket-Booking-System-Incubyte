@@ -1,4 +1,4 @@
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { Compass, LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import { cn } from '../../lib/cn';
@@ -24,9 +24,14 @@ function Navbar() {
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Logo />
         {user && (
-          <div className="ml-4 hidden items-center gap-1 sm:flex">
+          <div className="flex items-center gap-1 sm:ml-4">
             <NavLink to="/" end className={navLinkClass}>
-              Discover
+              <Compass className="size-4 sm:hidden" aria-hidden />
+              <span className="sr-only sm:not-sr-only">Discover</span>
+            </NavLink>
+            <NavLink to="/bookings" className={navLinkClass}>
+              <Ticket className="size-4 sm:hidden" aria-hidden />
+              <span className="sr-only sm:not-sr-only">My Bookings</span>
             </NavLink>
           </div>
         )}
@@ -38,11 +43,11 @@ function Navbar() {
                   <ShieldCheck className="size-3.5" aria-hidden /> Admin
                 </span>
               )}
-              <span className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-1 pr-3 text-sm text-slate-200">
+              <span className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 p-1 text-sm text-slate-200 sm:pr-3">
                 <span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-glow-500 text-xs font-bold text-white" aria-hidden>
                   {user.name.charAt(0).toUpperCase()}
                 </span>
-                <span className="max-w-28 truncate">{user.name.split(' ')[0]}</span>
+                <span className="hidden max-w-28 truncate sm:inline">{user.name.split(' ')[0]}</span>
               </span>
               <button onClick={handleLogout} aria-label="Log out" title="Log out" className="grid size-9 cursor-pointer place-items-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white">
                 <LogOut className="size-4.5" />
