@@ -1,26 +1,31 @@
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays, MapPin, Ticket } from 'lucide-react';
 import { Link } from 'react-router';
 import type { EventItem } from '../../api/types';
 import { getAvailability } from '../../lib/availability';
 import { cn } from '../../lib/cn';
 import { dateBadge, formatDate, formatTime } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
+import { Button } from '../ui/Button';
 import { AvailabilityBadge } from './AvailabilityBadge';
 import { CategoryChip } from './CategoryChip';
 import { EventPoster } from './EventPoster';
 
-/** Poster-style card for the discovery grid. The whole card is one link to the event page. */
-export function EventCard({ event }: { event: EventItem }) {
+/**
+ * Poster-style card for the discovery grid. The poster and details link to the
+ * event page; the Book button opens booking straight away and is disabled when
+ * the event is sold out or has started.
+ */
+export function EventCard({ event, onBook }: { event: EventItem; onBook: (event: EventItem) => void }) {
   const availability = getAvailability(event);
   const badge = dateBadge(event.dateTime);
   const unavailable = !availability.canBook;
 
   return (
-    <article aria-label={event.name} className="group animate-fade-up">
-      <Link
-        to={`/events/${event.id}`}
-        className="glass block overflow-hidden rounded-3xl transition duration-300 hover:-translate-y-1 hover:border-brand-400/40 hover:shadow-2xl hover:shadow-brand-500/20"
-      >
+    <article
+      aria-label={event.name}
+      className="glass group overflow-hidden rounded-3xl transition duration-300 animate-fade-up hover:-translate-y-1 hover:border-brand-400/40 hover:shadow-2xl hover:shadow-brand-500/20"
+    >
+      <Link to={`/events/${event.id}`} className="block">
         <div className="relative aspect-[4/3] overflow-hidden">
           <EventPoster
             imageUrl={event.imageUrl}
@@ -35,7 +40,7 @@ export function EventCard({ event }: { event: EventItem }) {
           <CategoryChip category={event.category} className="absolute right-4 top-4" />
           <AvailabilityBadge availability={availability} className="absolute bottom-4 left-4" />
         </div>
-        <div className="space-y-3 p-5">
+        <div className="space-y-3 px-5 pt-5">
           <h3 className="line-clamp-1 text-lg font-bold text-white transition group-hover:text-brand-200">{event.name}</h3>
           <div className="space-y-1.5 text-sm text-slate-400">
             <p className="flex items-center gap-2">
@@ -47,12 +52,25 @@ export function EventCard({ event }: { event: EventItem }) {
               {formatDate(event.dateTime)} · {formatTime(event.dateTime)}
             </p>
           </div>
-          <div className="flex items-end justify-between border-t border-white/10 pt-3">
-            <span className="text-xs uppercase tracking-wider text-slate-500">Per ticket</span>
-            <span className="font-display text-xl font-bold text-white">{formatPrice(event.ticketPrice)}</span>
-          </div>
         </div>
       </Link>
+      <div className="mx-5 mt-3 flex items-center justify-between gap-3 border-t border-white/10 py-4">
+        <div>
+          <span className="block text-[11px] uppercase tracking-wider text-slate-500">Per ticket</span>
+          <span className="font-display text-xl font-bold text-white">{formatPrice(event.ticketPrice)}</span>
+        </div>
+        <Button
+          size="sm"
+          icon={<Ticket className="size-4" />}
+          disabled={unavailable}
+          onClick={() => onBook(event)}
+          aria-label={`Book tickets for ${event.name}`}
+          title={unavailable ? availability.label : undefined}
+          className="px-4"
+        >
+          Book
+        </Button>
+      </div>
     </article>
   );
 }
