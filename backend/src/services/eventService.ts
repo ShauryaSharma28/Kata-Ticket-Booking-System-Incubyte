@@ -61,8 +61,12 @@ export class EventService {
     return this.events.update(id, update);
   }
 
+  /** Events with bookings are kept so users' booking history stays intact. */
   async delete(id: string): Promise<void> {
     await this.getById(id);
+    if (await this.events.hasBookings(id)) {
+      throw new ConflictError('Cannot delete an event that has bookings');
+    }
     await this.events.delete(id);
   }
 

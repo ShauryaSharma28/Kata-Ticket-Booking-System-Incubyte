@@ -25,6 +25,12 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  // A foreign key blocked the change, e.g. a booking arrived just before an event delete.
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
+    res.status(409).json({ message: 'This record is still in use by other records' });
+    return;
+  }
+
   console.error(err);
   res.status(500).json({ message: 'Something went wrong' });
 }

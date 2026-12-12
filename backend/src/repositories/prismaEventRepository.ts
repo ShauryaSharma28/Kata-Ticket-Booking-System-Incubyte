@@ -63,6 +63,10 @@ export class PrismaEventRepository implements EventRepository {
     await this.db.event.delete({ where: { id } });
   }
 
+  async hasBookings(id: string): Promise<boolean> {
+    return (await this.db.booking.count({ where: { eventId: id } })) > 0;
+  }
+
   /**
    * A single "SET seatsAvailable = seatsAvailable + n" statement, so concurrent
    * additions cannot overwrite each other (no read-modify-write in application code).
