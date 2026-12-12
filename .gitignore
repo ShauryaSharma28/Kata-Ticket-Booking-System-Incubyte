@@ -21,3 +21,6 @@ Thumbs.db
 
 # Frontend build output
 frontend/dist/
+
+# Local Claude Code preview configuration
+.claude/
