@@ -1,9 +1,11 @@
 import { loadConfig } from './config/env';
 import { prisma } from './lib/prisma';
+import { PrismaBookingRepository } from './repositories/prismaBookingRepository';
 import { PrismaEventRepository } from './repositories/prismaEventRepository';
 import { PrismaUserRepository } from './repositories/prismaUserRepository';
 import { AuthService } from './services/authService';
 import { BcryptPasswordHasher } from './services/bcryptPasswordHasher';
+import { BookingService } from './services/bookingService';
 import { systemClock } from './services/clock';
 import { EventService } from './services/eventService';
 import { JwtTokenService } from './services/jwtTokenService';
@@ -14,6 +16,7 @@ export interface AppDependencies {
   corsOrigin: string | undefined;
   authService: AuthService;
   eventService: EventService;
+  bookingService: BookingService;
   tokenService: TokenService;
 }
 
@@ -25,6 +28,8 @@ export function buildDependencies(): AppDependencies {
     new BcryptPasswordHasher(config.bcryptRounds),
     tokenService,
   );
-  const eventService = new EventService(new PrismaEventRepository(prisma), systemClock);
-  return { corsOrigin: config.corsOrigin, authService, eventService, tokenService };
+  const eventRepository = new PrismaEventRepository(prisma);
+  const eventService = new EventService(eventRepository, systemClock);
+  const bookingService = new BookingService(new PrismaBookingRepository(prisma), eventRepository, systemClock);
+  return { corsOrigin: config.corsOrigin, authService, eventService, bookingService, tokenService };
 }

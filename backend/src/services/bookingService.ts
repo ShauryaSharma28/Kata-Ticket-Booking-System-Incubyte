@@ -1,0 +1,49 @@
+import { calculateTotalPrice, type BookingWithEvent } from '../domain/booking';
+import { hasStarted } from '../domain/event';
+import { ConflictError, NotFoundError, ValidationError } from '../errors/httpErrors';
+import type { BookingRepository } from '../repositories/bookingRepository';
+import type { EventRepository } from '../repositories/eventRepository';
+import type { Clock } from './clock';
+
+/** Business rules for booking and cancelling tickets. */
+export class BookingService {
+  constructor(
+    private readonly bookings: BookingRepository,
+    private readonly events: EventRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  /**
+   * Books tickets at the current price. The checks below give clear errors;
+   * the repository's atomic update is what actually guarantees no overselling.
+   */
+  async book(userId: string, eventId: string, tickets: number): Promise<BookingWithEvent> {
+    const event = await this.events.findById(eventId);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    if (hasStarted(event.dateTime, this.clock.now())) {
+      throw new ValidationError('Cannot book an event that has already started');
+    }
+    if (event.seatsAvailable === 0) {
+      throw new ConflictError('This event is sold out');
+    }
+    if (tickets > event.seatsAvailable) {
+      const seats = event.seatsAvailable === 1 ? 'seat' : 'seats';
+      throw new ConflictError(`Only ${event.seatsAvailable} ${seats} left for this event`);
+    }
+
+    const booking = await this.bookings.createIfSeatsAvailable({
+      userId,
+      eventId,
+      tickets,
+      unitPrice: event.ticketPrice,
+      totalPrice: calculateTotalPrice(event.ticketPrice, tickets),
+    });
+    if (!booking) {
+      // Another request took the seats after our check above.
+      throw new ConflictError('Not enough seats left for this event');
+    }
+    return booking;
+  }
+}
