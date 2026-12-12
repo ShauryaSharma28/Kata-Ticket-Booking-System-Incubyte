@@ -123,14 +123,14 @@ export class InMemoryBookingRepository implements BookingRepository {
     if (!event || event.seatsAvailable < data.tickets) return null;
 
     this.events.events.set(event.id, { ...event, seatsAvailable: event.seatsAvailable - data.tickets });
-    const { id, code, name, venue, category, dateTime } = event;
+    const { id, code, name, venue, category, dateTime, imageUrl } = event;
     const booking: BookingWithEvent = {
       id: randomUUID(),
       ...data,
       status: 'confirmed',
       bookedAt: new Date(),
       cancelledAt: null,
-      event: { id, code, name, venue, category, dateTime },
+      event: { id, code, name, venue, category, dateTime, imageUrl },
     };
     this.bookings.set(booking.id, booking);
     this.events.eventsWithBookings.add(event.id);

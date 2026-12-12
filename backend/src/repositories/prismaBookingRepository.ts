@@ -2,10 +2,10 @@ import type { Booking as BookingRow, Event as EventRow, PrismaClient } from '@pr
 import type { BookingWithEvent, NewBooking } from '../domain/booking';
 import type { BookingRepository } from './bookingRepository';
 
-const eventSummary = { id: true, code: true, name: true, venue: true, category: true, dateTime: true } as const;
+const eventSummary = { id: true, code: true, name: true, venue: true, category: true, dateTime: true, imageUrl: true } as const;
 
 type BookingRowWithEvent = BookingRow & {
-  event: Pick<EventRow, 'id' | 'code' | 'name' | 'venue' | 'category' | 'dateTime'>;
+  event: Pick<EventRow, 'id' | 'code' | 'name' | 'venue' | 'category' | 'dateTime' | 'imageUrl'>;
 };
 
 function toBooking(row: BookingRowWithEvent): BookingWithEvent {
