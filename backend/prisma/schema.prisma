@@ -25,3 +25,30 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+/// Event categories from the brief. Lower-case so API values read naturally ("concert").
+enum Category {
+  concert
+  conference
+  sports
+  theatre
+}
+
+model Event {
+  id             String   @id @default(uuid())
+  /// Human-friendly unique code such as "ROCK-2027". Stored upper-case.
+  code           String   @unique
+  name           String
+  venue          String
+  category       Category
+  dateTime       DateTime
+  /// Money as an exact decimal, never a float.
+  ticketPrice    Decimal  @db.Decimal(10, 2)
+  /// Never negative: also enforced by a CHECK constraint in the migration.
+  seatsAvailable Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([dateTime])
+  @@index([category])
+}
