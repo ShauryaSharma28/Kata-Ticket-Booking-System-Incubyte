@@ -38,8 +38,21 @@ export class PrismaEventRepository implements EventRepository {
     return rows.map(toEvent);
   }
 
-  async search(_criteria: EventSearchCriteria): Promise<Event[]> {
-    throw new Error('Not implemented yet');
+  async search(criteria: EventSearchCriteria): Promise<Event[]> {
+    const { name, venue, category, from, to, minPrice, maxPrice, startingAfter } = criteria;
+    const hasPriceFilter = minPrice !== undefined || maxPrice !== undefined;
+
+    const rows = await this.db.event.findMany({
+      where: {
+        dateTime: { gt: startingAfter, gte: from, lte: to },
+        ...(name && { name: { contains: name, mode: 'insensitive' } }),
+        ...(venue && { venue: { contains: venue, mode: 'insensitive' } }),
+        ...(category && { category }),
+        ...(hasPriceFilter && { ticketPrice: { gte: minPrice, lte: maxPrice } }),
+      },
+      orderBy: { dateTime: 'asc' },
+    });
+    return rows.map(toEvent);
   }
 
   async update(_id: string, _data: EventUpdate): Promise<Event> {

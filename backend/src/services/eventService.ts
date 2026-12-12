@@ -1,4 +1,4 @@
-import { normaliseEventCode, type Event, type NewEvent } from '../domain/event';
+import { normaliseEventCode, type Event, type EventSearchCriteria, type NewEvent } from '../domain/event';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/httpErrors';
 import type { EventRepository } from '../repositories/eventRepository';
 import type { Clock } from './clock';
@@ -21,6 +21,11 @@ export class EventService {
   /** Events that have not started yet, soonest first. */
   listUpcoming(): Promise<Event[]> {
     return this.events.listUpcoming(this.clock.now());
+  }
+
+  /** Filters upcoming events; past events are never returned. */
+  search(filters: Omit<EventSearchCriteria, 'startingAfter'>): Promise<Event[]> {
+    return this.events.search({ ...filters, startingAfter: this.clock.now() });
   }
 
   async getById(id: string): Promise<Event> {

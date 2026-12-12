@@ -13,6 +13,11 @@ export class EventController {
     res.json(await this.eventService.listUpcoming());
   };
 
+  /** The validated filters were placed on res.locals.query by validateQuery. */
+  search = async (_req: Request, res: Response): Promise<void> => {
+    res.json(await this.eventService.search(res.locals.query));
+  };
+
   getById = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     res.json(await this.eventService.getById(req.params.id));
   };

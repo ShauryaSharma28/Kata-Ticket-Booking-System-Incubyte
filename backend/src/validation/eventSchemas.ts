@@ -34,3 +34,51 @@ export const eventFields = {
 };
 
 export const createEventSchema = z.object(eventFields);
+
+/** Query parameters arrive as strings; an empty value counts as "not given". */
+const blankToUndefined = (value: unknown) => (value === '' ? undefined : value);
+
+/** Accepts YYYY-MM-DD (expanded to the start or end of that UTC day) or a full ISO timestamp. */
+const dateParam = (boundary: 'start' | 'end') =>
+  z.preprocess(
+    blankToUndefined,
+    z
+      .union([z.iso.date(), z.iso.datetime({ offset: true })], {
+        error: 'Must be a date (YYYY-MM-DD) or an ISO 8601 timestamp',
+      })
+      .transform((value) =>
+        value.length === 10
+          ? new Date(`${value}T${boundary === 'start' ? '00:00:00.000' : '23:59:59.999'}Z`)
+          : new Date(value),
+      )
+      .optional(),
+  );
+
+const priceParam = z.preprocess(
+  blankToUndefined,
+  z.coerce
+    .number({ error: 'Must be a number' })
+    .min(0, { error: 'Cannot be negative' })
+    .optional(),
+);
+
+const textParam = z.preprocess(blankToUndefined, z.string().trim().max(150).optional());
+
+export const searchEventsSchema = z
+  .object({
+    name: textParam,
+    venue: textParam,
+    category: z.preprocess(blankToUndefined, eventFields.category.optional()),
+    from: dateParam('start'),
+    to: dateParam('end'),
+    minPrice: priceParam,
+    maxPrice: priceParam,
+  })
+  .superRefine((query, ctx) => {
+    if (query.from && query.to && query.from > query.to) {
+      ctx.addIssue({ code: 'custom', path: ['to'], message: '"to" must not be before "from"' });
+    }
+    if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
+      ctx.addIssue({ code: 'custom', path: ['maxPrice'], message: 'maxPrice must not be below minPrice' });
+    }
+  });
