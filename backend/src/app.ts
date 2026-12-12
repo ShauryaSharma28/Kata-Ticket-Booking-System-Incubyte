@@ -2,7 +2,9 @@ import express, { Express } from 'express';
 import cors from 'cors';
 import { buildDependencies, type AppDependencies } from './container';
 import { AuthController } from './controllers/authController';
+import { EventController } from './controllers/eventController';
 import { authRoutes } from './routes/authRoutes';
+import { eventRoutes } from './routes/eventRoutes';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 
@@ -21,6 +23,7 @@ export function createApp(deps: AppDependencies = buildDependencies()): Express 
   });
 
   app.use('/api/auth', authRoutes(new AuthController(deps.authService)));
+  app.use('/api/events', eventRoutes(new EventController(deps.eventService), deps.tokenService));
 
   app.use(notFound);
   app.use(errorHandler);

@@ -4,6 +4,9 @@ import type { UserRepository } from '../../src/repositories/userRepository';
 import type { PasswordHasher } from '../../src/services/passwordHasher';
 import type { AuthTokenPayload, TokenService } from '../../src/services/tokenService';
 import { UnauthorizedError } from '../../src/errors/httpErrors';
+import type { Event, EventSearchCriteria, EventUpdate, NewEvent } from '../../src/domain/event';
+import type { EventRepository } from '../../src/repositories/eventRepository';
+import type { Clock } from '../../src/services/clock';
 
 /** Stores users in a Map so service logic can be tested without a database. */
 export class InMemoryUserRepository implements UserRepository {
@@ -45,4 +48,55 @@ export class FakeTokenService implements TokenService {
     if (!token.startsWith('token:')) throw new UnauthorizedError('Invalid or expired token');
     return JSON.parse(token.slice('token:'.length)) as AuthTokenPayload;
   }
+}
+
+/** Stores events in a Map. Search filtering is tested against the real database instead. */
+export class InMemoryEventRepository implements EventRepository {
+  readonly events = new Map<string, Event>();
+
+  async create(data: NewEvent): Promise<Event> {
+    const event: Event = { id: randomUUID(), ...data };
+    this.events.set(event.id, event);
+    return event;
+  }
+
+  async findById(id: string): Promise<Event | null> {
+    return this.events.get(id) ?? null;
+  }
+
+  async findByCode(code: string): Promise<Event | null> {
+    return [...this.events.values()].find((event) => event.code === code) ?? null;
+  }
+
+  async listUpcoming(now: Date): Promise<Event[]> {
+    return [...this.events.values()]
+      .filter((event) => event.dateTime > now)
+      .sort((a, b) => a.dateTime.getTime() - b.dateTime.getTime());
+  }
+
+  async search(criteria: EventSearchCriteria): Promise<Event[]> {
+    return this.listUpcoming(criteria.startingAfter);
+  }
+
+  async update(id: string, data: EventUpdate): Promise<Event> {
+    const updated = { ...this.events.get(id)!, ...data };
+    this.events.set(id, updated);
+    return updated;
+  }
+
+  async delete(id: string): Promise<void> {
+    this.events.delete(id);
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const event = this.events.get(id)!;
+    const updated = { ...event, seatsAvailable: event.seatsAvailable + seats };
+    this.events.set(id, updated);
+    return updated;
+  }
+}
+
+/** A clock frozen at one moment, so date rules are tested deterministically. */
+export function fixedClock(now: Date): Clock {
+  return { now: () => now };
 }
