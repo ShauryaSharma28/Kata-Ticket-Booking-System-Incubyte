@@ -15,6 +15,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
     css: false,
+    // Every test starts with fresh mocks, so no test depends on another's setup.
+    mockReset: true,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
