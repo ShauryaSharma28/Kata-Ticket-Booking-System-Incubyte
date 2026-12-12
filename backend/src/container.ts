@@ -13,7 +13,7 @@ import type { TokenService } from './services/tokenService';
 
 /** Everything the HTTP layer needs, built in one place (the composition root). */
 export interface AppDependencies {
-  corsOrigin: string | undefined;
+  corsOrigins: string[] | undefined;
   authService: AuthService;
   eventService: EventService;
   bookingService: BookingService;
@@ -31,5 +31,5 @@ export function buildDependencies(): AppDependencies {
   const eventRepository = new PrismaEventRepository(prisma);
   const eventService = new EventService(eventRepository, systemClock);
   const bookingService = new BookingService(new PrismaBookingRepository(prisma), eventRepository, systemClock);
-  return { corsOrigin: config.corsOrigin, authService, eventService, bookingService, tokenService };
+  return { corsOrigins: config.corsOrigins, authService, eventService, bookingService, tokenService };
 }

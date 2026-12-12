@@ -17,7 +17,7 @@ import { notFound } from './middleware/notFound';
 export function createApp(deps: AppDependencies = buildDependencies()): Express {
   const app = express();
 
-  app.use(cors({ origin: deps.corsOrigin }));
+  app.use(cors({ origin: deps.corsOrigins }));
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
