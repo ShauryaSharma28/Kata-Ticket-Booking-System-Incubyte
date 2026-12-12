@@ -1,4 +1,6 @@
-# Event Ticket Booking System
+# EVENTRA: Event Ticket Booking System
+
+_Your Events. Your Experiences. One Destination._
 
 A full-stack event ticket booking app built test-first for the Incubyte TDD kata.
 Users browse and search upcoming events, book tickets and cancel bookings; admins manage events and seats.
@@ -13,13 +15,14 @@ Users browse and search upcoming events, book tickets and cancel bookings; admin
 | Database | PostgreSQL 17 via Prisma ORM |
 | Auth | JWT (token-based) |
 | Backend tests | Vitest + Supertest |
-| Frontend | React, TypeScript, Tailwind CSS (Vite) |
+| Frontend | React 19, TypeScript, Tailwind CSS 4, React Router, Axios (Vite) |
+| Frontend tests | Vitest + React Testing Library |
 
 ## Project structure
 
 ```
 backend/    REST API (src/, tests/, prisma/)
-frontend/   React single-page app (coming soon)
+frontend/   React single-page app (src/pages, src/components, src/api, src/lib)
 prompts/    Raw AI chat history (required by the kata)
 ```
 
@@ -37,6 +40,7 @@ cp .env.example .env        # set your Postgres password and a JWT secret
 cp .env.example .env.test   # point DATABASE_URL at ticket_booking_test
 npx prisma migrate dev      # create tables in the dev database
 npm run db:seed             # create the admin account (ADMIN_* in .env)
+npm run db:seed:demo        # optional: 13 demo events with photos (dev only)
 npm run dev                 # http://localhost:4000/api/health
 npm test                    # run the test suite
 npm run test:coverage       # test suite with coverage report
@@ -44,7 +48,24 @@ npm run typecheck           # type-check source and tests
 ```
 
 ### Frontend
-_Coming soon._
+Start the backend first; in development Vite forwards `/api` to it on port 4000.
+```bash
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173
+npm test                    # run the test suite
+npm run typecheck           # type-check
+npm run build               # production build in dist/
+```
+In production, set `VITE_API_URL` to the deployed API's `/api` URL.
+
+### What the frontend does
+- **Landing page** for visitors, and **Discover** once logged in: featured event, search by name, category pills, and filters for venue, dates and price. Filters are kept in the URL.
+- **Event details** with a booking panel: the quantity stepper stops at the seats left, the total updates live, and sold-out or started events explain why they can't be booked.
+- **Booking confirmation** shown as a ticket with a booking reference.
+- **My Bookings** with Upcoming / Past / Cancelled tabs; upcoming bookings can be cancelled after a confirmation dialog.
+- Loading skeletons, empty states, error messages with retry, toasts, keyboard-accessible dialogs and tabs, responsive layouts, and reduced-motion support.
+- The UI only explains the rules; the API enforces every one of them.
 
 ## API endpoints
 
