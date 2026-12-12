@@ -1,22 +1,29 @@
 import express, { Express } from 'express';
 import cors from 'cors';
+import { buildDependencies, type AppDependencies } from './container';
+import { AuthController } from './controllers/authController';
+import { authRoutes } from './routes/authRoutes';
+import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 
 /**
  * Builds the Express application without starting a server,
  * so tests can exercise it in-process with Supertest.
  */
-export function createApp(): Express {
+export function createApp(deps: AppDependencies = buildDependencies()): Express {
   const app = express();
 
-  app.use(cors({ origin: process.env.CORS_ORIGIN }));
+  app.use(cors({ origin: deps.corsOrigin }));
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
 
+  app.use('/api/auth', authRoutes(new AuthController(deps.authService)));
+
   app.use(notFound);
+  app.use(errorHandler);
 
   return app;
 }
