@@ -1,7 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useId, useRef, type ReactNode } from 'react';
 import { Button } from './Button';
+import { Modal } from './Modal';
 
 interface ConfirmDialogProps {
   title: string;
@@ -14,59 +14,15 @@ interface ConfirmDialogProps {
   busy?: boolean;
 }
 
-/**
- * Modal confirmation for destructive actions. Focus starts on the safe choice,
- * stays inside the dialog (Tab wraps around), and Escape or the backdrop closes it.
- */
+/** Confirmation for destructive actions. Focus starts on the safe choice. */
 export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel, busy = false }: ConfirmDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
   const safeButtonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    safeButtonRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !busy) onCancel();
-      if (event.key === 'Tab') {
-        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])');
-        if (!focusable || focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [busy, onCancel]);
-
-  return createPortal(
-    <div className="fixed inset-0 z-50 grid place-items-center p-4">
-      <div className="absolute inset-0 bg-night-950/80 backdrop-blur-sm animate-fade-up [animation-duration:200ms]" onClick={() => !busy && onCancel()} aria-hidden />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        className="glass relative w-full max-w-md rounded-3xl p-6 animate-pop sm:p-8"
-      >
+  return (
+    <Modal labelledBy={titleId} describedBy={descriptionId} onClose={onCancel} locked={busy} initialFocusRef={safeButtonRef}>
+      <div className="p-6 sm:p-8">
         <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/20">
           <AlertTriangle className="size-6" aria-hidden />
         </span>
@@ -85,7 +41,6 @@ export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = 'Ca
           </Button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

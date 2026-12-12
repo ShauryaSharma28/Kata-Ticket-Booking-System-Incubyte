@@ -4,6 +4,7 @@ import { bookTickets } from '../../api/bookingsApi';
 import { getErrorMessage, getFieldErrors } from '../../api/errors';
 import type { Booking, EventItem } from '../../api/types';
 import { getAvailability } from '../../lib/availability';
+import { cn } from '../../lib/cn';
 import { formatPrice, calculateTotal } from '../../lib/money';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -14,6 +15,8 @@ interface BookingPanelProps {
   onBooked: (booking: Booking) => void;
   /** Called after a failed booking so the page can fetch the latest seat count. */
   onBookingFailed: () => void;
+  /** Inside another surface (e.g. a dialog): no card background or sticky positioning. */
+  embedded?: boolean;
 }
 
 const CLOSED_REASON = {
@@ -25,7 +28,7 @@ const CLOSED_REASON = {
  * Quantity picker, live total and Book button. The picker stays within the
  * seats available, but the server re-checks everything when the booking is made.
  */
-export function BookingPanel({ event, onBooked, onBookingFailed }: BookingPanelProps) {
+export function BookingPanel({ event, onBooked, onBookingFailed, embedded = false }: BookingPanelProps) {
   const availability = getAvailability(event);
   const maxTickets = Math.max(event.seatsAvailable, 1);
   const [tickets, setTickets] = useState(1);
@@ -56,7 +59,7 @@ export function BookingPanel({ event, onBooked, onBookingFailed }: BookingPanelP
       : 'Booking closed';
 
   return (
-    <aside aria-label="Book tickets" className="glass rounded-3xl p-6 lg:sticky lg:top-24">
+    <aside aria-label="Book tickets" className={cn('p-6', !embedded && 'glass rounded-3xl lg:sticky lg:top-24')}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-wider text-slate-500">Price per ticket</p>

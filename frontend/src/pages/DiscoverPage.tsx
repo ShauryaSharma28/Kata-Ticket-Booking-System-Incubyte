@@ -1,15 +1,16 @@
 import { ArrowRight, CalendarDays, MapPin, RotateCcw, Search, SearchX, SlidersHorizontal, Sparkles, Ticket } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { getErrorMessage, getFieldErrors } from '../api/errors';
-import { listUpcomingEvents, searchEvents } from '../api/eventsApi';
-import { CATEGORIES, type Category, type EventItem } from '../api/types';
+import { getEvent, listUpcomingEvents, searchEvents } from '../api/eventsApi';
+import { CATEGORIES, type Booking, type Category, type EventItem } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { AvailabilityBadge } from '../components/events/AvailabilityBadge';
 import { CategoryChip } from '../components/events/CategoryChip';
 import { EventCard, EventCardSkeleton } from '../components/events/EventCard';
 import { EventPoster } from '../components/events/EventPoster';
 import { FilterPanel } from '../components/events/FilterPanel';
+import { QuickBookDialog } from '../components/events/QuickBookDialog';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -46,7 +47,11 @@ function useEvents(filters: EventFilters, filtersKey: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtersKey, attempt]);
 
-  return { state, retry: () => setAttempt((n) => n + 1) };
+  /** Swap in a fresher copy of one event (e.g. its seat count after a failed booking). */
+  const replaceEvent = (fresh: EventItem) =>
+    setState((current) => (current.status === 'ready' ? { ...current, events: current.events.map((e) => (e.id === fresh.id ? fresh : e)) } : current));
+
+  return { state, retry: () => setAttempt((n) => n + 1), replaceEvent };
 }
 
 function FeaturedEvent({ event }: { event: EventItem }) {
@@ -101,7 +106,9 @@ export function DiscoverPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filtersKey = searchParams.toString();
   const filters = useMemo(() => filtersFromParams(searchParams), [filtersKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { state, retry } = useEvents(filters, filtersKey);
+  const { state, retry, replaceEvent } = useEvents(filters, filtersKey);
+  const navigate = useNavigate();
+  const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
   const [query, setQuery] = useState(filters.name ?? '');
   const [showFilters, setShowFilters] = useState(false);
   const filtering = hasFilters(filters);
@@ -120,6 +127,21 @@ export function DiscoverPage() {
   function clearFilters() {
     setShowFilters(false);
     setSearchParams(new URLSearchParams());
+  }
+
+  function handleBooked(booking: Booking) {
+    if (bookingEvent) navigate('/booking-confirmed', { state: { booking, event: bookingEvent } });
+  }
+
+  async function refreshBookingEvent() {
+    if (!bookingEvent) return;
+    try {
+      const fresh = await getEvent(bookingEvent.id);
+      setBookingEvent(fresh);
+      replaceEvent(fresh);
+    } catch {
+      // Keep showing the error from the booking attempt; the list refreshes on the next visit.
+    }
   }
 
   const featured = !filtering && state.status === 'ready' ? pickFeatured(state.events) : undefined;
@@ -195,8 +217,12 @@ export function DiscoverPage() {
             </p>
           )}
         </div>
-        <Results state={state} filtering={filtering} onRetry={retry} onClear={clearFilters} />
+        <Results state={state} filtering={filtering} onRetry={retry} onClear={clearFilters} onBook={setBookingEvent} />
       </section>
+
+      {bookingEvent && (
+        <QuickBookDialog event={bookingEvent} onClose={() => setBookingEvent(null)} onBooked={handleBooked} onBookingFailed={refreshBookingEvent} />
+      )}
     </div>
   );
 }
@@ -221,7 +247,15 @@ function CategoryPill({ label, active, onClick, category }: { label: string; act
   );
 }
 
-function Results({ state, filtering, onRetry, onClear }: { state: LoadState; filtering: boolean; onRetry: () => void; onClear: () => void }) {
+interface ResultsProps {
+  state: LoadState;
+  filtering: boolean;
+  onRetry: () => void;
+  onClear: () => void;
+  onBook: (event: EventItem) => void;
+}
+
+function Results({ state, filtering, onRetry, onClear, onBook }: ResultsProps) {
   if (state.status === 'loading') {
     return (
       <div role="status" aria-label="Loading events" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -259,7 +293,7 @@ function Results({ state, filtering, onRetry, onClear }: { state: LoadState; fil
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {state.events.map((event, index) => (
         <div key={event.id} style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }} className="animate-fade-up">
-          <EventCard event={event} />
+          <EventCard event={event} onBook={onBook} />
         </div>
       ))}
     </div>
