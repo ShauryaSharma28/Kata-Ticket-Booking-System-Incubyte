@@ -1,9 +1,8 @@
 import { EventService } from '../../src/services/eventService';
 import { ConflictError, ValidationError } from '../../src/errors/httpErrors';
-import type { NewEvent } from '../../src/domain/event';
+import { NOW, sampleNewEvent } from '../helpers/eventFixtures';
 import { fixedClock, InMemoryEventRepository } from '../helpers/fakes';
 
-const NOW = new Date('2027-01-01T10:00:00Z');
 
 describe('EventService.create', () => {
   let events: InMemoryEventRepository;
@@ -14,15 +13,7 @@ describe('EventService.create', () => {
     eventService = new EventService(events, fixedClock(NOW));
   });
 
-  const concert: NewEvent = {
-    code: 'rock-2027',
-    name: 'Rock Night',
-    venue: 'Arena One',
-    category: 'concert',
-    dateTime: new Date('2027-03-15T19:30:00Z'),
-    ticketPrice: 49.99,
-    seatsAvailable: 100,
-  };
+  const concert = sampleNewEvent({ code: 'rock-2027' });
 
   it('creates the event and stores the code trimmed and upper-cased', async () => {
     const event = await eventService.create({ ...concert, code: '  rock-2027 ' });
