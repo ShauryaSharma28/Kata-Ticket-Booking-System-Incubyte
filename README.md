@@ -5,8 +5,6 @@ _Your Events. Your Experiences. One Destination._
 A full-stack event ticket booking app built test-first for the Incubyte TDD kata.
 Users browse and search upcoming events, book tickets and cancel bookings; admins manage events and seats.
 
-> 🚧 Work in progress. This README grows as features land.
-
 ## Tech stack
 
 | Layer | Choice |
