@@ -175,7 +175,7 @@ Taken from the app running locally with the demo data (`npm run db:seed:demo`).
 
 ## My AI Usage
 
-> **Draft: review and rewrite this in your own words before submitting.** It describes what happened in the sessions; the parts in [brackets] only you can confirm.
+> AI agents like Claude and ChatGPT were used in making this project. Claude was used to structure, design as well as help me with the TDD testing which made my work far easier and ChatGPT was used to frame my sentences in a better format and to make sure I don't miss any particular detail to mention.
 
 ### Tools used
 - **Claude Code** (Anthropic, Claude Opus model), in the Claude desktop app with access to this repository, a terminal and a built-in browser. Used for planning, code, tests, browser checks, Git and documentation.
