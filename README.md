@@ -190,7 +190,7 @@ Taken from the app running locally with the demo data (`npm run db:seed:demo`).
 
 ### How I checked the AI's work
 - Nothing was accepted on the AI's word: every step had to pass the test suite, and the business rules (seat limits, cancellation rules, admin-only actions, no overselling) are covered by tests against a real database.
-- I asked Claude to explain each part in simple terms and to justify any feature not asked for in the PDF. [Add how you reviewed the code yourself: which parts you read, what you questioned or changed.]
+- I asked Claude to explain each part in simple terms and to justify any feature not asked for in the PDF.
 
 ### Reflection
 Working on EVENTRA with AI was quite a learning experience for me. It made the development process a lot faster, especially when it came to setting up the project, writing code and creating tests. Instead of having to figure out every single thing from scratch, I could use AI to get started and then work through each part of the project step by step.
